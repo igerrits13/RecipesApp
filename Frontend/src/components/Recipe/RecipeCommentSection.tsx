@@ -24,9 +24,10 @@ export default function RecipeCommentSection({
   // User store
   const { user } = useAuthStore();
 
-  // State to keep track of if the user is replying to, or editing the comment
+  // State to keep track of if the user is replying to, or editing the comment, and if the original comment should be shown
   const [isReplying, setIsReplying] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
+  const [showOriginal, setShowOriginal] = useState(false);
 
   // Check if the user is the author of the comment
   const isAuthor = user?.slug === comment.authorId.slug;
@@ -102,9 +103,16 @@ export default function RecipeCommentSection({
                 </Link>
                 <div className="flex text-xs text-ink-black-300">
                   {formatDate(comment.createdAt)}{" "}
-                  <div className="text-sage-olive-500 underline hover:text-sage-olive-300 hover:cursor-pointer ps-1 w-fit">
-                    {comment.isEdited ? "edited" : ""}
-                  </div>
+                  <button
+                    className="text-sage-olive-500 underline hover:text-sage-olive-300 hover:cursor-pointer ps-1 w-fit"
+                    onClick={() => setShowOriginal(!showOriginal)}
+                  >
+                    {comment.isEdited
+                      ? showOriginal
+                        ? "Show Updated"
+                        : "edited"
+                      : ""}
+                  </button>
                 </div>
               </div>
             </div>
@@ -125,7 +133,13 @@ export default function RecipeCommentSection({
               )}
             </div>
           </div>
-          {comment.content.trim()}
+          {comment.isEdited && showOriginal ? (
+            <div className="italic text-ink-black-300">
+              {comment.originalContent?.trim()}
+            </div>
+          ) : (
+            comment.content.trim()
+          )}
           {/* Like and reply */}
           <div className="flex justify-between gap-2 items-center w-full">
             <div className="flex gap-2 items-center">
