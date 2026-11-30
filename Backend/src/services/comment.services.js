@@ -256,7 +256,7 @@ export async function voteOnSpecificCommentById(commentId, authorId, voteType) {
     );
   }
 
-  return comment;
+  return { _id: comment._id, aggregateVote: comment.aggregateVote };
 }
 
 // Delete a specific comment by its ID, ensuring it belongs to the user

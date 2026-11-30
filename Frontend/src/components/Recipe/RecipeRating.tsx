@@ -83,7 +83,7 @@ export default function RecipeRating({ interactive }: RecipeRatingProps) {
             return (
               <button
                 key={i}
-                className={`relative ${interactive ? "cursor-pointer" : ""}`}
+                className={`relative ${interactive && !isLoadingRating ? "cursor-pointer" : ""}`}
                 role="slider"
                 aria-label="Recipe rating"
                 aria-valuemin={0.5}

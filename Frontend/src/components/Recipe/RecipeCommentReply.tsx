@@ -1,11 +1,11 @@
 import { Link } from "react-router-dom";
 import type { Comment } from "../../types/Comment";
 import { useAuthStore } from "../../store/AuthStore";
-import { ThumbsDown, ThumbsUp } from "lucide-react";
 import type { JSX } from "react/jsx-runtime";
 import RecipeCommentDropdown from "./RecipeCommentDropdown";
 import { useState } from "react";
 import RecipeCommentUpdate from "./RecipeCommentUpdate";
+import RecipeCommentVote from "./RecipeCommentVote";
 
 type RecipeCommentReplyProps = {
   comment: Comment;
@@ -31,9 +31,6 @@ export default function RecipeCommentReply({
   // State to keep track of if the user is replying to, or editing the comment, and if the original comment should be shown
   const [isEditing, setIsEditing] = useState(false);
   const [showOriginal, setShowOriginal] = useState(false);
-
-  // Check if the user is the author of the comment
-  const isAuthor = user?.slug === comment.authorId.slug;
 
   if (!comment) return <></>;
 
@@ -84,7 +81,7 @@ export default function RecipeCommentReply({
               <div
                 className={`p-2 ${commentVotes > 0 ? "text-sage-olive-500" : commentVotes === 0 ? "" : "text-rosewood-500"}`}
               >
-                {commentVotes > 0 ? "+" : commentVotes === 0 ? "" : "-"}
+                {commentVotes > 0 ? "+" : ""}
                 {commentVotes}
               </div>
               {user && (
@@ -113,22 +110,7 @@ export default function RecipeCommentReply({
           </div>
           {/* Like buttons */}
           <div className="flex justify-between gap-2 items-center w-full">
-            <div className="flex gap-2 items-center">
-              {!isAuthor && (
-                <>
-                  <button className="hover:cursor-pointer text-rosewood-300 hover:text-rosewood-500">
-                    <ThumbsUp
-                      className={`size-4 lg:size-6 max-w-none ${comment.userVote === "upvote" ? "fill-rosewood-500" : ""}`}
-                    />
-                  </button>
-                  <button className="hover:cursor-pointer text-rosewood-300 hover:text-rosewood-500">
-                    <ThumbsDown
-                      className={`size-4 lg:size-6 max-w-none ${comment.userVote === "downvote" ? "fill-rosewood-500" : ""}`}
-                    />
-                  </button>
-                </>
-              )}
-            </div>
+            <RecipeCommentVote comment={comment} />
           </div>
         </>
       )}

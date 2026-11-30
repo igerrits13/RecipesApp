@@ -13,6 +13,7 @@ interface RecipeState {
   isLoadingFavorite: boolean;
   isLoadingComments: boolean;
   isSavingComment: boolean;
+  isLoadingVote: boolean;
   getRecipeError: string | null;
   createRecipeError: string | null;
   rateRecipeError: string | null;
@@ -21,6 +22,7 @@ interface RecipeState {
   commentsError: string | null;
   createCommentError: string | null;
   updateCommentError: string | null;
+  voteCommentError: string | null;
 }
 
 // Types of recipe actions
@@ -45,6 +47,8 @@ interface RecipeActions {
   ) => Promise<void>;
   deleteRecipeComment: (commentId: string) => Promise<void>;
   updateRecipeComment: (commentId: string, content: string) => Promise<void>;
+  upvoteComment: (commentId: string) => Promise<void>;
+  downvoteComment: (commentId: string) => Promise<void>;
   clearGetRecipeError: () => void;
   clearCreateRecipeError: () => void;
   clearRateRecipeError: () => void;
@@ -52,6 +56,8 @@ interface RecipeActions {
   clearFavoriteRecipeError: () => void;
   clearCommentsError: () => void;
   clearCreateCommentError: () => void;
+  clearUpdateCommentError: () => void;
+  clearVoteCommentError: () => void;
 }
 
 // Combine recipe state and actions
@@ -67,6 +73,7 @@ const initialRecipeState: RecipeState = {
   isLoadingFavorite: false,
   isLoadingComments: false,
   isSavingComment: false,
+  isLoadingVote: false,
   getRecipeError: null,
   createRecipeError: null,
   rateRecipeError: null,
@@ -75,6 +82,7 @@ const initialRecipeState: RecipeState = {
   commentsError: null,
   createCommentError: null,
   updateCommentError: null,
+  voteCommentError: null,
 };
 
 // Create the recipe store
@@ -628,6 +636,105 @@ export const useRecipeStore = create<RecipeStore>((set, get) => ({
     }
   },
 
+  // Upvote a comment by its id
+  upvoteComment: async (commentId) => {
+    set({ voteCommentError: null, isLoadingVote: true });
+
+    try {
+      const response = await axios.post(
+        `/api/v1/comments/${commentId}/vote-up`,
+      );
+      set((state) => ({
+        recipe: state.recipe
+          ? {
+              ...state.recipe,
+              comments: state.recipe.comments
+                ? {
+                    ...state.recipe.comments,
+                    comments: state.recipe.comments.comments.map((comment) => ({
+                      ...comment,
+                      aggregateVote:
+                        comment._id === commentId
+                          ? response.data.comment.aggregateVote
+                          : comment.aggregateVote,
+                      replies: (comment.replies ?? []).map((reply) =>
+                        reply._id === commentId
+                          ? {
+                              ...reply,
+                              aggregateVote:
+                                response.data.comment.aggregateVote,
+                            }
+                          : reply,
+                      ),
+                    })),
+                  }
+                : undefined,
+            }
+          : null,
+        voteCommentError: null,
+        isLoadingVote: false,
+      }));
+    } catch (error) {
+      set({
+        voteCommentError: axios.isAxiosError(error)
+          ? error.response?.data?.message || "Failed to upvote comment"
+          : "Unable to upvote comment. Please try again",
+        isLoadingVote: false,
+      });
+
+      throw error;
+    }
+  },
+
+  // Downvote a comment by its id
+  downvoteComment: async (commentId) => {
+    set({ voteCommentError: null, isLoadingVote: true });
+    try {
+      const response = await axios.post(
+        `/api/v1/comments/${commentId}/vote-down`,
+      );
+      set((state) => ({
+        recipe: state.recipe
+          ? {
+              ...state.recipe,
+              comments: state.recipe.comments
+                ? {
+                    ...state.recipe.comments,
+                    comments: state.recipe.comments.comments.map((comment) => ({
+                      ...comment,
+                      aggregateVote:
+                        comment._id === commentId
+                          ? response.data.comment.aggregateVote
+                          : comment.aggregateVote,
+                      replies: (comment.replies ?? []).map((reply) =>
+                        reply._id === commentId
+                          ? {
+                              ...reply,
+                              aggregateVote:
+                                response.data.comment.aggregateVote,
+                            }
+                          : reply,
+                      ),
+                    })),
+                  }
+                : undefined,
+            }
+          : null,
+        voteCommentError: null,
+        isLoadingVote: false,
+      }));
+    } catch (error) {
+      set({
+        voteCommentError: axios.isAxiosError(error)
+          ? error.response?.data?.message || "Failed to downvote comment"
+          : "Unable to downvote comment. Please try again",
+        isLoadingVote: false,
+      });
+
+      throw error;
+    }
+  },
+
   // Clear the get recipe error
   clearGetRecipeError: () => set({ getRecipeError: null }),
 
@@ -648,4 +755,10 @@ export const useRecipeStore = create<RecipeStore>((set, get) => ({
 
   // Clear the create comment error
   clearCreateCommentError: () => set({ createCommentError: null }),
+
+  // Clear the update comment error
+  clearUpdateCommentError: () => set({ updateCommentError: null }),
+
+  // Clear the vote comment error
+  clearVoteCommentError: () => set({ voteCommentError: null }),
 }));
