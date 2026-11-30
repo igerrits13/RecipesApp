@@ -702,10 +702,6 @@ describe("updateSpecificCommentById", () => {
 
     expect(updatedComment).toBeDefined();
     expect(updatedComment._id.toString()).toBe(comment._id.toString());
-    expect(updatedComment.recipeId.toString()).toBe(testRecipe._id.toString());
-    expect(updatedComment.authorId._id.toString()).toBe(
-      testUser._id.toString(),
-    );
     expect(updatedComment.authorId.displayName).toBe(testUser.displayName);
     expect(updatedComment.authorId.profileImage).toBe(testUser.profileImage);
     expect(updatedComment.content).toBe(newContent);

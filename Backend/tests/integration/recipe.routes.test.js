@@ -4117,7 +4117,7 @@ describe("GET /api/v1/recipes/:recipeSlug/comments", () => {
       ],
     });
 
-    await createTestComment(testRecipe._id, testUser1._id, null, {
+    await createTestComment(testUser1._id, testRecipe._id, null, {
       content: "This is a test comment",
     });
 

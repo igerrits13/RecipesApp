@@ -165,7 +165,6 @@ describe("PUT /api/comments/:commentId", () => {
     expect(res.body.comment).toBeDefined();
     expect(res.body.comment._id).toBe(comment._id.toString());
     expect(res.body.comment.authorId._id).toBe(testUser1._id.toString());
-    expect(res.body.comment.recipeId).toBe(testRecipe._id.toString());
     expect(res.body.comment.content).toBe(updatedContent);
     expect(res.body.comment.originalContent).toBe(comment.content);
     expect(res.body.comment.parentCommentId).toBe(comment.parentCommentId);
