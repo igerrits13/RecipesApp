@@ -45,6 +45,9 @@ export async function reportRecipeById(req, res) {
       collectionName: Recipe,
     });
 
+    // Increment the report count for the recipe
+    await Recipe.findByIdAndUpdate(id, { $inc: { reportCount: 1 } });
+
     res.status(200).json({
       success: true,
       message: "Recipe reported successfully",

@@ -186,6 +186,31 @@ describe("POST /api/reports/recipe/:recipeId", () => {
     expect(report.resolutionNotes).toBe("Pending resolution");
   });
 
+  it("should increment the report count for the recipe", async () => {
+    const testRecipe = await createTestRecipe(testUser1._id, {
+      title: "Report Test Recipe",
+      slug: "report-test-recipe",
+      ingredientSections: [
+        {
+          sectionTitle: "Test Section",
+          ingredients: [{ ingredient: testIngredient._id }],
+        },
+      ],
+      reportCount: 0,
+    });
+
+    await loginAgent1.post(`/api/v1/reports/recipe/${testRecipe._id}`).send({
+      description: "Test report",
+    });
+
+    const updatedRecipe = await Recipe.findById(testRecipe._id).select(
+      "reportCount",
+    );
+    const updatedReportCount = updatedRecipe.reportCount;
+
+    expect(updatedReportCount).toBe(1);
+  });
+
   it("should throw an error if the recipe does not exist", async () => {
     const invalidRecipeId = new mongoose.Types.ObjectId();
 
@@ -224,6 +249,26 @@ describe("POST /api/reports/recipe/:recipeId", () => {
     expect(res.statusCode).toEqual(400);
     expect(res.body.success).toBe(false);
     expect(res.body.message).toBe("Invalid recipeId");
+  });
+
+  test("should throw an error if the user has already reported the recipe", async () => {
+    // First report submission
+    await loginAgent1.post(`/api/v1/reports/recipe/${testRecipe._id}`).send({
+      description: "Test report",
+    });
+
+    // Second report submission
+    const res = await loginAgent1
+      .post(`/api/v1/reports/recipe/${testRecipe._id}`)
+      .send({
+        description: "Test report",
+      });
+
+    expect(res.statusCode).toEqual(400);
+    expect(res.body.success).toBe(false);
+    expect(res.body.message).toBe(
+      "You have already submitted a report for this recipe",
+    );
   });
 });
 

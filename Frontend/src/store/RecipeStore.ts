@@ -15,6 +15,7 @@ interface RecipeState {
   isSavingComment: boolean;
   isLoadingVote: boolean;
   isReportingComment: boolean;
+  isReportingRecipe: boolean;
   getRecipeError: string | null;
   createRecipeError: string | null;
   rateRecipeError: string | null;
@@ -25,6 +26,7 @@ interface RecipeState {
   updateCommentError: string | null;
   voteCommentError: string | null;
   reportCommentError: string | null;
+  reportRecipeError: string | null;
 }
 
 // Types of recipe actions
@@ -55,6 +57,7 @@ interface RecipeActions {
     commentId: string,
     description: string,
   ) => Promise<void>;
+  reportRecipe: (recipeId: string, description: string) => Promise<void>;
   clearGetRecipeError: () => void;
   clearCreateRecipeError: () => void;
   clearRateRecipeError: () => void;
@@ -65,6 +68,7 @@ interface RecipeActions {
   clearUpdateCommentError: () => void;
   clearVoteCommentError: () => void;
   clearReportCommentError: () => void;
+  clearReportRecipeError: () => void;
 }
 
 // Combine recipe state and actions
@@ -82,6 +86,7 @@ const initialRecipeState: RecipeState = {
   isSavingComment: false,
   isLoadingVote: false,
   isReportingComment: false,
+  isReportingRecipe: false,
   getRecipeError: null,
   createRecipeError: null,
   rateRecipeError: null,
@@ -92,6 +97,7 @@ const initialRecipeState: RecipeState = {
   updateCommentError: null,
   voteCommentError: null,
   reportCommentError: null,
+  reportRecipeError: null,
 };
 
 // Create the recipe store
@@ -762,6 +768,24 @@ export const useRecipeStore = create<RecipeStore>((set, get) => ({
     }
   },
 
+  // Report a recipe by its id
+  reportRecipe: async (recipeId, description) => {
+    set({ reportRecipeError: null, isReportingRecipe: true });
+    try {
+      await axios.post(`/api/v1/reports/recipe/${recipeId}`, { description });
+      set({ reportRecipeError: null, isReportingRecipe: false });
+    } catch (error) {
+      set({
+        reportRecipeError: axios.isAxiosError(error)
+          ? error.response?.data?.message || "Failed to report recipe"
+          : "Unable to report recipe. Please try again",
+        isReportingRecipe: false,
+      });
+
+      throw error;
+    }
+  },
+
   // Clear the get recipe error
   clearGetRecipeError: () => set({ getRecipeError: null }),
 
@@ -791,4 +815,7 @@ export const useRecipeStore = create<RecipeStore>((set, get) => ({
 
   // Clear the report comment error
   clearReportCommentError: () => set({ reportCommentError: null }),
+
+  // Clear the report recipe error
+  clearReportRecipeError: () => set({ reportRecipeError: null }),
 }));

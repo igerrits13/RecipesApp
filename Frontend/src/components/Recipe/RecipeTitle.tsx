@@ -1,15 +1,21 @@
-import { NutOff, SquarePen, Upload } from "lucide-react";
+import { Flag, NutOff, SquarePen, Upload } from "lucide-react";
 import { useRecipeStore } from "../../store/RecipeStore";
 import { useAuthStore } from "../../store/AuthStore";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import RecipeRating from "./RecipeRating";
+import type { Recipe } from "../../types/Recipe";
+import RecipeReportModal from "./RecipeReportModal";
 
 // RecipeTitle component that displays the title and heading information of the recipe
 export default function RecipeTitle() {
   // Recipe and user stores
   const { recipe } = useRecipeStore();
   const { user } = useAuthStore();
+
+  // State to keep track of if the user is reporting the recipe
+  const [isReportOpen, setIsReportOpen] = useState(false);
+  const [reportingRecipe, setReportingRecipe] = useState<Recipe | null>(null);
 
   // Get all ingredients to check for allergies
   const allIngredients = useMemo(() => {
@@ -56,8 +62,9 @@ export default function RecipeTitle() {
             )}
             {recipe.source?.note && `: ${recipe.source.note}`}
           </div>
-          {/* Allergen, edit, and publish buttons */}
+          {/* User interaction buttons */}
           <div className="flex gap-2">
+            {/* Allergen notification */}
             {user &&
               user.allergies.some((allergen) =>
                 allIngredients.has(allergen),
@@ -70,6 +77,7 @@ export default function RecipeTitle() {
                   </div>
                 </div>
               )}
+            {/* Edit button */}
             {user && user._id === recipe.author._id && (
               <Link
                 to={`/recipe/${recipe.slug}/edit`}
@@ -82,11 +90,28 @@ export default function RecipeTitle() {
                 </div>
               </Link>
             )}
+            {/* Publish button */}
             {user && user._id === recipe.author._id && !recipe.isPublished && (
               <button className="relative inline-block group">
                 <Upload className="size-4 lg:size-6 text-rosewood-500 hover:text-rosewood-300 hover:cursor-pointer" />
                 <div className="absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 whitespace-nowrap rounded bg-gray-900 px-3 py-1.5 text-xs font-medium text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">
                   Share this recipe
+                  <div className="absolute top-full left-1/2 -mt-1 h-2 w-2 -translate-x-1/2 rotate-45 bg-gray-900"></div>
+                </div>
+              </button>
+            )}
+            {/* Report button */}
+            {user && user._id !== recipe.author._id && (
+              <button
+                className="relative inline-block group"
+                onClick={() => {
+                  setReportingRecipe(recipe);
+                  setIsReportOpen(true);
+                }}
+              >
+                <Flag className="size-4 lg:size-6 text-rosewood-500 hover:text-rosewood-300 hover:cursor-pointer" />
+                <div className="absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 whitespace-nowrap rounded bg-gray-900 px-3 py-1.5 text-xs font-medium text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                  Report this recipe
                   <div className="absolute top-full left-1/2 -mt-1 h-2 w-2 -translate-x-1/2 rotate-45 bg-gray-900"></div>
                 </div>
               </button>
@@ -112,6 +137,13 @@ export default function RecipeTitle() {
           )}
         </div>
       </div>
+      {/* Report recipe */}
+      {isReportOpen && reportingRecipe && (
+        <RecipeReportModal
+          setIsReportOpen={setIsReportOpen}
+          isReportOpen={isReportOpen}
+        />
+      )}
     </div>
   );
 }

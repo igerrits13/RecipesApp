@@ -43,7 +43,7 @@ export function validateUserExists(username) {
   };
 }
 
-// Verity that a recipe with the given slug exists and is either authored by the current user or is published
+// Verify that a recipe with the given slug exists and is either authored by the current user or is published
 export function validateRecipeExists(recipeSlug) {
   return async (req, res, next) => {
     try {
@@ -52,13 +52,10 @@ export function validateRecipeExists(recipeSlug) {
         isDeleted: false,
         isApproved: true,
         $or: [{ author: req.user?._id }, { isPublished: true }],
+        reportCount: { $lt: 3 },
       });
 
       if (!recipe) {
-        // return res.status(404).json({
-        //   success: false,
-        //   message: "Recipe not found",
-        // });
         const err = new Error("Recipe not found");
         err.statusCode = 404;
         return next(err);

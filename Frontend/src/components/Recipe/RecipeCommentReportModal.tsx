@@ -43,7 +43,7 @@ export default function RecipeCommentReportModal({
     description: string,
   ) => {
     await reportRecipeComment(commentId, description);
-    setIsReportOpen(false);
+    if (!reportCommentError) setIsReportOpen(false);
   };
 
   return (

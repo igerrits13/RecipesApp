@@ -1713,6 +1713,26 @@ describe("GET /api/v1/recipes/:recipeSlug", () => {
     expect(response.status).toBe(404);
   });
 
+  it("should not fetch a recipe with 3 or more reports", async () => {
+    const testRecipe = await createTestRecipe(testUser1._id, {
+      title: `Reported Recipe`,
+      slug: `reported-recipe`,
+      ingredientSections: [
+        {
+          sectionTitle: "Test Section",
+          ingredients: [{ ingredient: testIngredient._id }],
+        },
+      ],
+      reportCount: 3,
+    });
+
+    const response = await loginAgent1.get(
+      `/api/v1/recipes/${testRecipe.slug}`,
+    );
+
+    expect(response.status).toBe(404);
+  });
+
   it("should not fetch an unpublished recipe for unauthenticated users", async () => {
     const testRecipe = await createTestRecipe(testUser1._id, {
       title: `Unpublished Recipe`,

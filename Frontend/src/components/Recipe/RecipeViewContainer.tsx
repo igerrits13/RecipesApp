@@ -24,6 +24,13 @@ export default function RecipeViewContainer() {
     }
   }, [recipeSlug, getRecipe]);
 
+  // If there is an error, navigate to the 404 page
+  useEffect(() => {
+    if (getRecipeError) {
+      navigate("*", { replace: true });
+    }
+  }, [getRecipeError, navigate]);
+
   const [width, setWidth] = useState<number>(
     typeof window !== "undefined" ? window.innerWidth : 0,
   );
@@ -35,14 +42,9 @@ export default function RecipeViewContainer() {
       window.addEventListener("resize", handleResize);
       return () => window.removeEventListener("resize", handleResize);
     }
-  });
+  }, []);
 
-  if (isLoadingRecipe) return <></>;
-
-  // If there is an error, navigate to the 404 page
-  if (getRecipeError) {
-    navigate("*");
-  }
+  if (isLoadingRecipe || getRecipeError) return <></>;
 
   return (
     <div className="flex flex-col">
