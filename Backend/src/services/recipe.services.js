@@ -1391,6 +1391,7 @@ export async function getAllRecipeComments({
     recipeId: recipe._id,
     parentCommentId: null,
     isDeleted: false,
+    reportCount: { $lt: 3 },
   })
     .select("-recipeId -__v")
     .populate(
@@ -1412,6 +1413,7 @@ export async function getAllRecipeComments({
   const replies = await Comment.find({
     parentCommentId: { $in: parentComments.map((comment) => comment._id) },
     isDeleted: false,
+    reportCount: { $lt: 3 },
   })
     .select("-recipeId -__v")
     .populate(

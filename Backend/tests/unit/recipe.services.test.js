@@ -3776,6 +3776,33 @@ describe("getAllRecipeComments", () => {
     });
   });
 
+  test("should not return a comment if it has 3 or more reports", async () => {
+    testIngredient = await createTestIngredient();
+
+    const recipe = await createTestRecipe(testUser._id, {
+      ingredientSections: [
+        {
+          sectionTitle: "Test Section",
+          ingredients: [{ ingredient: testIngredient._id }],
+        },
+      ],
+    });
+
+    const comment = await createTestComment(testUser._id, recipe._id, null, {
+      reportCount: 3,
+    });
+
+    const result = await getAllRecipeComments({
+      authorId: testUser._id,
+      recipe,
+      page,
+      limit,
+      offset,
+    });
+
+    expect(result.comments).toHaveLength(0);
+  });
+
   test("should return a comment with a user vote if the user has voted on that comment", async () => {
     testIngredient = await createTestIngredient();
 

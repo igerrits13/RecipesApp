@@ -1,3 +1,4 @@
+import Report from "../models/report.model.js";
 import { generateReport } from "../utils/generateEvent.js";
 
 const validReportActions = [
@@ -19,7 +20,7 @@ export async function submitReport({
 }) {
   let target;
 
-  // Ifa target and collection name are poriveded, ensure the object exists within the database
+  // If a target and collection name are provided, ensure the object exists within the database
   if (collectionName) {
     target = await collectionName.findById(id);
 
@@ -33,6 +34,21 @@ export async function submitReport({
   // Ensure the report type is valid and provided
   if (!validReportActions.includes(reportType)) {
     const error = new Error("Invalid report type");
+    error.statusCode = 400;
+    throw error;
+  }
+
+  // Ensure a user can only report a specific target once
+  const existingReport = await Report.findOne({
+    reportingUserId,
+    reportType,
+    targetId: target ? target._id : null,
+  });
+
+  if (existingReport) {
+    const error = new Error(
+      `You have already submitted a report for this ${collectionName.modelName.toLowerCase()}`,
+    );
     error.statusCode = 400;
     throw error;
   }

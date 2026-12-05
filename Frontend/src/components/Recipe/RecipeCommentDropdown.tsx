@@ -3,18 +3,21 @@ import { EllipsisVertical } from "lucide-react";
 import { useAuthStore } from "../../store/AuthStore";
 import { useRecipeStore } from "../../store/RecipeStore";
 import ValidationError from "../ValidationError";
+import type { Comment } from "../../types/Comment";
 
 type RecipeCommentDropdownProps = {
-  commentId: string;
+  comment: Comment;
   commentAuthorSlug: string;
   setIsEditing: React.Dispatch<React.SetStateAction<boolean>>;
+  handleReportComment: (comment: Comment) => void;
 };
 
 // RecipeCommentDropdown component allowing users to edit or delete their own comments, and report other comments
 export default function RecipeCommentDropdown({
-  commentId,
+  comment,
   commentAuthorSlug,
   setIsEditing,
+  handleReportComment,
 }: RecipeCommentDropdownProps) {
   // User and recipe store
   const { user } = useAuthStore();
@@ -25,7 +28,7 @@ export default function RecipeCommentDropdown({
 
   // Helper function for deleting a comment
   const handleDeleteComment = async () => {
-    await deleteRecipeComment(commentId);
+    await deleteRecipeComment(comment._id);
   };
 
   return (
@@ -74,13 +77,12 @@ export default function RecipeCommentDropdown({
               <button
                 className="group flex w-full items-center gap-2 rounded-lg px-3 py-1.5 data-focus:bg-antique-parchment-300 hover:cursor-pointer"
                 type="button"
-                onClick={() => {}}
+                onClick={() => handleReportComment(comment)}
                 disabled={isSavingComment}
               >
                 Report Comment
               </button>
             </MenuItem>
-            {/* {logoutError && <ValidationError message={logoutError} />} */}
           </>
         )}
       </MenuItems>

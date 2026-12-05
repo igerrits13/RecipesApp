@@ -14,6 +14,7 @@ interface RecipeState {
   isLoadingComments: boolean;
   isSavingComment: boolean;
   isLoadingVote: boolean;
+  isReportingComment: boolean;
   getRecipeError: string | null;
   createRecipeError: string | null;
   rateRecipeError: string | null;
@@ -23,6 +24,7 @@ interface RecipeState {
   createCommentError: string | null;
   updateCommentError: string | null;
   voteCommentError: string | null;
+  reportCommentError: string | null;
 }
 
 // Types of recipe actions
@@ -49,6 +51,10 @@ interface RecipeActions {
   updateRecipeComment: (commentId: string, content: string) => Promise<void>;
   upvoteComment: (commentId: string) => Promise<void>;
   downvoteComment: (commentId: string) => Promise<void>;
+  reportRecipeComment: (
+    commentId: string,
+    description: string,
+  ) => Promise<void>;
   clearGetRecipeError: () => void;
   clearCreateRecipeError: () => void;
   clearRateRecipeError: () => void;
@@ -58,6 +64,7 @@ interface RecipeActions {
   clearCreateCommentError: () => void;
   clearUpdateCommentError: () => void;
   clearVoteCommentError: () => void;
+  clearReportCommentError: () => void;
 }
 
 // Combine recipe state and actions
@@ -74,6 +81,7 @@ const initialRecipeState: RecipeState = {
   isLoadingComments: false,
   isSavingComment: false,
   isLoadingVote: false,
+  isReportingComment: false,
   getRecipeError: null,
   createRecipeError: null,
   rateRecipeError: null,
@@ -83,6 +91,7 @@ const initialRecipeState: RecipeState = {
   createCommentError: null,
   updateCommentError: null,
   voteCommentError: null,
+  reportCommentError: null,
 };
 
 // Create the recipe store
@@ -735,6 +744,24 @@ export const useRecipeStore = create<RecipeStore>((set, get) => ({
     }
   },
 
+  // Report a comment by its id
+  reportRecipeComment: async (commentId, description) => {
+    set({ reportCommentError: null, isReportingComment: true });
+    try {
+      await axios.post(`/api/v1/reports/comment/${commentId}`, { description });
+      set({ reportCommentError: null, isReportingComment: false });
+    } catch (error) {
+      set({
+        reportCommentError: axios.isAxiosError(error)
+          ? error.response?.data?.message || "Failed to report comment"
+          : "Unable to report comment. Please try again",
+        isReportingComment: false,
+      });
+
+      throw error;
+    }
+  },
+
   // Clear the get recipe error
   clearGetRecipeError: () => set({ getRecipeError: null }),
 
@@ -761,4 +788,7 @@ export const useRecipeStore = create<RecipeStore>((set, get) => ({
 
   // Clear the vote comment error
   clearVoteCommentError: () => set({ voteCommentError: null }),
+
+  // Clear the report comment error
+  clearReportCommentError: () => set({ reportCommentError: null }),
 }));

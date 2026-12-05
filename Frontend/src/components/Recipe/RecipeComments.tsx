@@ -3,6 +3,8 @@ import { useRecipeStore } from "../../store/RecipeStore";
 import RecipeCommentSection from "./RecipeCommentSection";
 import { useAuthStore } from "../../store/AuthStore";
 import RecipeCreateComment from "./RecipeCreateComment";
+import RecipeCommentReportModal from "./RecipeCommentReportModal";
+import type { Comment } from "../../types/Comment";
 
 // RecipeComments component is a wrapper for displaying all comments
 export default function RecipeComments() {
@@ -10,8 +12,12 @@ export default function RecipeComments() {
   const { user } = useAuthStore();
   const { recipe, getRecipeComments, isLoadingComments } = useRecipeStore();
 
-  // State to keep track of if the user is creating a comment
+  // State to keep track of if the user is creating a comment, or reporting a comment
   const [isWritingComment, setIsWritingComment] = useState(false);
+  const [isReportOpen, setIsReportOpen] = useState(false);
+  const [reportingComment, setReportingComment] = useState<Comment | null>(
+    null,
+  );
 
   const recipeSlug = recipe?.slug;
 
@@ -22,6 +28,12 @@ export default function RecipeComments() {
   }, [recipeSlug, getRecipeComments]);
 
   if (!recipe?.comments) return <></>;
+
+  // Helper function for reporting a comment
+  const handleReportComment = (comment: Comment) => {
+    setIsReportOpen(true);
+    setReportingComment(comment);
+  };
 
   return (
     <div className="flex flex-col px-4">
@@ -51,6 +63,7 @@ export default function RecipeComments() {
                 comment={comment}
                 index={index}
                 maxIndex={(recipe.comments?.comments.length ?? 0) - 1}
+                handleReportComment={handleReportComment}
               />
             ))}
           </div>
@@ -72,6 +85,14 @@ export default function RecipeComments() {
             </button>
           )}
         </>
+      )}
+      {/* Report comment */}
+      {isReportOpen && reportingComment && (
+        <RecipeCommentReportModal
+          comment={reportingComment}
+          setIsReportOpen={setIsReportOpen}
+          isReportOpen={isReportOpen}
+        />
       )}
     </div>
   );

@@ -13,6 +13,7 @@ interface RecipeCommentSectionProps {
   comment: Comment;
   index: number;
   maxIndex: number;
+  handleReportComment: (comment: Comment) => void;
 }
 
 // RecipeCommentSection component displays a single comment with its replies
@@ -20,6 +21,7 @@ export default function RecipeCommentSection({
   comment,
   index,
   maxIndex,
+  handleReportComment,
 }: RecipeCommentSectionProps) {
   // User store
   const { user } = useAuthStore();
@@ -123,9 +125,10 @@ export default function RecipeCommentSection({
               </div>
               {user && (
                 <RecipeCommentDropdown
-                  commentId={comment._id}
+                  comment={comment}
                   commentAuthorSlug={comment.authorId.slug}
                   setIsEditing={setIsEditing}
+                  handleReportComment={handleReportComment}
                 />
               )}
             </div>
@@ -166,6 +169,7 @@ export default function RecipeCommentSection({
             comment={reply}
             parentComment={comment}
             formatDate={formatDate}
+            handleReportComment={handleReportComment}
           />
         ))}
       </div>

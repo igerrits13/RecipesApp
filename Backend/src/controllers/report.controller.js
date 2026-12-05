@@ -3,8 +3,6 @@ import Recipe from "../models/recipe.model.js";
 import User from "../models/user.model.js";
 import { submitReport } from "../services/report.services.js";
 
-import { generateReport } from "../utils/generateEvent.js";
-
 // Create a route for reporting a comment by its ID
 export async function reportCommentById(req, res) {
   try {
@@ -18,6 +16,9 @@ export async function reportCommentById(req, res) {
       description: description || null,
       collectionName: Comment,
     });
+
+    // Increment the report count for the comment
+    await Comment.findByIdAndUpdate(id, { $inc: { reportCount: 1 } });
 
     res
       .status(200)

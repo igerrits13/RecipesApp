@@ -17,6 +17,7 @@ type RecipeCommentReplyProps = {
     timeZone?: string,
     className?: string,
   ) => JSX.Element | null;
+  handleReportComment: (comment: Comment) => void;
 };
 
 // RecipeCommentReply component displays replies to a comment
@@ -24,6 +25,7 @@ export default function RecipeCommentReply({
   comment,
   parentComment,
   formatDate,
+  handleReportComment,
 }: RecipeCommentReplyProps) {
   // User store
   const { user } = useAuthStore();
@@ -86,9 +88,10 @@ export default function RecipeCommentReply({
               </div>
               {user && (
                 <RecipeCommentDropdown
-                  commentId={comment._id}
+                  comment={comment}
                   commentAuthorSlug={comment.authorId.slug}
                   setIsEditing={setIsEditing}
+                  handleReportComment={handleReportComment}
                 />
               )}
             </div>

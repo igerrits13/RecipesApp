@@ -78,6 +78,28 @@ describe("POST /api/reports/comment/:commentId", () => {
     expect(report.resolutionNotes).toBe("Pending resolution");
   });
 
+  it("should increment the report count for the comment", async () => {
+    const testComment = await createTestComment(
+      testUser1._id,
+      testRecipe._id,
+      null,
+      {
+        reportCount: 0,
+      },
+    );
+
+    await loginAgent1.post(`/api/v1/reports/comment/${testComment._id}`).send({
+      description: "Test report",
+    });
+
+    const updatedComment = await Comment.findById(testComment._id).select(
+      "reportCount",
+    );
+    const updatedReportCount = updatedComment.reportCount;
+
+    expect(updatedReportCount).toBe(1);
+  });
+
   it("should throw an error if the comment does not exist", async () => {
     const invalidCommentId = new mongoose.Types.ObjectId();
 
@@ -116,6 +138,26 @@ describe("POST /api/reports/comment/:commentId", () => {
     expect(res.statusCode).toEqual(400);
     expect(res.body.success).toBe(false);
     expect(res.body.message).toBe("Invalid commentId");
+  });
+
+  test("should throw an error if the user has already reported the comment", async () => {
+    // First report submission
+    await loginAgent1.post(`/api/v1/reports/comment/${testComment._id}`).send({
+      description: "Test report",
+    });
+
+    // Second report submission
+    const res = await loginAgent1
+      .post(`/api/v1/reports/comment/${testComment._id}`)
+      .send({
+        description: "Test report",
+      });
+
+    expect(res.statusCode).toEqual(400);
+    expect(res.body.success).toBe(false);
+    expect(res.body.message).toBe(
+      "You have already submitted a report for this comment",
+    );
   });
 });
 
