@@ -102,16 +102,18 @@ export default function RecipeCommentSection({
                 </Link>
                 <div className="flex text-xs text-ink-black-300">
                   {formatDate(comment.createdAt)}{" "}
-                  <button
-                    className="text-sage-olive-500 underline hover:text-sage-olive-300 hover:cursor-pointer ps-1 w-fit"
-                    onClick={() => setShowOriginal(!showOriginal)}
-                  >
-                    {comment.isEdited
-                      ? showOriginal
-                        ? "Show Updated"
-                        : "edited"
-                      : ""}
-                  </button>
+                  {comment.isEdited && (
+                    <button
+                      className="text-sage-olive-500 underline hover:text-sage-olive-300 hover:cursor-pointer ps-1 w-fit"
+                      onClick={() => setShowOriginal(!showOriginal)}
+                    >
+                      {comment.isEdited
+                        ? showOriginal
+                          ? "Show Updated"
+                          : "edited"
+                        : ""}
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
@@ -144,12 +146,12 @@ export default function RecipeCommentSection({
           <div className="flex justify-between gap-2 items-center w-full">
             <RecipeCommentVote comment={comment} />
             {user && !isReplying && (
-              <div
+              <button
                 className="text-sage-olive-500 underline hover:text-sage-olive-300 hover:cursor-pointer ps-1 w-fit"
                 onClick={() => setIsReplying(true)}
               >
                 Reply
-              </div>
+              </button>
             )}
           </div>
           {/* Create comment reply */}

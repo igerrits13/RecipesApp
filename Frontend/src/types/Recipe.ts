@@ -109,7 +109,7 @@ export interface Image {
 // Interface for creating an ingredient section
 export interface CreateIngredientSectionData {
   sectionTitle: string;
-  ingredients: [];
+  ingredients: CreateRecipeIngredientData[];
 }
 
 // Interface for creating a recipe ingredient
