@@ -3566,36 +3566,13 @@ describe("PATCH /api/v1/recipes/:recipeSlug/publish", () => {
       `/api/v1/recipes/${testRecipe.slug}/publish`,
     );
 
+    const updatedRecipe = await Recipe.findById(testRecipe._id);
+
     expect(response.status).toBe(200);
     expect(response.body.message).toBe("Recipe published successfully");
     expect(response.body.success).toBe(true);
-    expect(response.body.recipe).toBeDefined();
-    expect(response.body.recipe._id).toBe(testRecipe._id.toString());
-    expect(response.body.recipe.isPublished).toBe(true);
-  });
-
-  it("should unpublish a recipe that is already published", async () => {
-    const testRecipe = await createTestRecipe(testUser1._id, {
-      title: `Test Recipe ${testRecipeSlugIndex}`,
-      slug: `test-recipe-${testRecipeSlugIndex++}`,
-      ingredientSections: [
-        {
-          sectionTitle: "Test Section",
-          ingredients: [{ ingredient: testIngredient._id }],
-        },
-      ],
-    });
-
-    const response = await loginAgent1.patch(
-      `/api/v1/recipes/${testRecipe.slug}/publish`,
-    );
-
-    expect(response.status).toBe(200);
-    expect(response.body.message).toBe("Recipe unpublished successfully");
-    expect(response.body.success).toBe(true);
-    expect(response.body.recipe).toBeDefined();
-    expect(response.body.recipe._id).toBe(testRecipe._id.toString());
-    expect(response.body.recipe.isPublished).toBe(false);
+    expect(updatedRecipe._id.toString()).toBe(testRecipe._id.toString());
+    expect(updatedRecipe.isPublished).toBe(true);
   });
 
   it("should return an error when publishing a recipe as an unauthenticated user", async () => {

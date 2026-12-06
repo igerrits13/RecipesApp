@@ -2940,26 +2940,7 @@ describe("validateAndUpdateRecipe", () => {
 
 // Test cases: updateRecipePublicationStatus //
 describe("updateRecipePublicationStatus", () => {
-  test("should update the publication status of a published recipe to unpublished", async () => {
-    testIngredient = await createTestIngredient();
-
-    const recipe = await createTestRecipe(testUser._id, {
-      ingredientSections: [
-        {
-          sectionTitle: "Test Section",
-          ingredients: [{ ingredient: testIngredient._id }],
-        },
-      ],
-      isPublished: true,
-    });
-
-    const result = await updateRecipePublicationStatus(recipe, testUser._id);
-
-    expect(result._id.toString()).toBe(recipe._id.toString());
-    expect(result.isPublished).toBe(false);
-  });
-
-  test("should update the publication status of a unpublished recipe to published", async () => {
+  test("should update the publication status of a recipe to published", async () => {
     testIngredient = await createTestIngredient();
 
     const recipe = await createTestRecipe(testUser._id, {
@@ -2972,7 +2953,9 @@ describe("updateRecipePublicationStatus", () => {
       isPublished: false,
     });
 
-    const result = await updateRecipePublicationStatus(recipe, testUser._id);
+    await updateRecipePublicationStatus(recipe, testUser._id);
+
+    const result = await Recipe.findById(recipe._id);
 
     expect(result._id.toString()).toBe(recipe._id.toString());
     expect(result.isPublished).toBe(true);
@@ -2994,6 +2977,24 @@ describe("updateRecipePublicationStatus", () => {
     await expect(
       updateRecipePublicationStatus(recipe, otherUser._id),
     ).rejects.toThrow("You do not have permission to update this recipe");
+  });
+
+  test("should throw an error if the recipe is already published", async () => {
+    testIngredient = await createTestIngredient();
+
+    const recipe = await createTestRecipe(testUser._id, {
+      ingredientSections: [
+        {
+          sectionTitle: "Test Section",
+          ingredients: [{ ingredient: testIngredient._id }],
+        },
+      ],
+      isPublished: true,
+    });
+
+    await expect(
+      updateRecipePublicationStatus(recipe, testUser._id),
+    ).rejects.toThrow("This recipe is already published");
   });
 });
 

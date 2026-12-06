@@ -1188,7 +1188,7 @@ export async function validateAndUpdateRecipe({
   return recipe;
 }
 
-// Update the publication status of the recipe (negate the current status)
+// Publish the recipe if it is not already
 export async function updateRecipePublicationStatus(recipe, userId) {
   // Ensure that the current user is the author of the recipe
   if (recipe.author._id.toString() !== userId.toString()) {
@@ -1197,11 +1197,16 @@ export async function updateRecipePublicationStatus(recipe, userId) {
     throw err;
   }
 
-  // Negate the current publication status and save the recipe
-  recipe.isPublished = !recipe.isPublished;
-  await recipe.save();
+  // If the recipe is already published, throw an error
+  if (recipe.isPublished) {
+    const err = new Error("This recipe is already published");
+    err.statusCode = 400;
+    throw err;
+  }
 
-  return recipe;
+  // Publish the recipe and save it
+  recipe.isPublished = true;
+  await recipe.save();
 }
 
 // Update the recipe to be soft deleted

@@ -19,6 +19,7 @@ interface RecipeState {
   getRecipeError: string | null;
   createRecipeError: string | null;
   rateRecipeError: string | null;
+  publishRecipeError: string | null;
   noteError: string | null;
   favoriteRecipeError: string | null;
   commentsError: string | null;
@@ -35,6 +36,7 @@ interface RecipeActions {
   createRecipe: (formData: FormData) => Promise<void>;
   rateRecipe: (recipeSlug: string, rating: number) => Promise<void>;
   removeRatingFromRecipe: (recipeSlug: string) => Promise<void>;
+  publishRecipe: (recipeSlug: string) => Promise<void>;
   createNote: (recipeId: string, content: string) => Promise<void>;
   updateNote: (content: string, noteId?: string) => Promise<void>;
   deleteNote: (noteId?: string) => Promise<void>;
@@ -61,6 +63,7 @@ interface RecipeActions {
   clearGetRecipeError: () => void;
   clearCreateRecipeError: () => void;
   clearRateRecipeError: () => void;
+  clearPublishRecipeError: () => void;
   clearNoteError: () => void;
   clearFavoriteRecipeError: () => void;
   clearCommentsError: () => void;
@@ -90,6 +93,7 @@ const initialRecipeState: RecipeState = {
   getRecipeError: null,
   createRecipeError: null,
   rateRecipeError: null,
+  publishRecipeError: null,
   noteError: null,
   favoriteRecipeError: null,
   commentsError: null,
@@ -236,6 +240,39 @@ export const useRecipeStore = create<RecipeStore>((set, get) => ({
         set({
           rateRecipeError: "Unable to remove rating. Please try again",
           isLoadingRating: false,
+        });
+      }
+      throw error;
+    }
+  },
+
+  // Publish a recipe
+  publishRecipe: async (recipeSlug) => {
+    set({ publishRecipeError: null, isSavingRecipe: true });
+    try {
+      await axios.patch(`/api/v1/recipes/${recipeSlug}/publish`);
+      // set({ publishRecipeError: null, isSavingRecipe: false });
+      set((state) => ({
+        recipe: state.recipe
+          ? {
+              ...state.recipe,
+              isPublished: true,
+            }
+          : null,
+        publishRecipeError: null,
+        isSavingRecipe: false,
+      }));
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        set({
+          publishRecipeError:
+            error.response?.data?.message || "Failed to publish recipe",
+          isSavingRecipe: false,
+        });
+      } else {
+        set({
+          publishRecipeError: "Unable to publish recipe. Please try again",
+          isSavingRecipe: false,
         });
       }
       throw error;
@@ -794,6 +831,9 @@ export const useRecipeStore = create<RecipeStore>((set, get) => ({
 
   // Clear the rate recipe error
   clearRateRecipeError: () => set({ rateRecipeError: null }),
+
+  // Clear the publish recipe error
+  clearPublishRecipeError: () => set({ publishRecipeError: null }),
 
   // Clear the favorite recipe error
   clearFavoriteRecipeError: () => set({ favoriteRecipeError: null }),

@@ -160,17 +160,11 @@ export async function updateRecipe(req, res) {
 // Create a route for updating the publication status of a user's specified recipe (negate the current status)
 export async function publishRecipe(req, res) {
   try {
-    const recipe = await updateRecipePublicationStatus(
-      req.recipe,
-      req.user._id,
-    );
-
-    const returnRecipe = await populateRecipe(recipe, req.user._id);
+    await updateRecipePublicationStatus(req.recipe, req.user._id);
 
     res.status(200).json({
-      recipe: returnRecipe,
       success: true,
-      message: `Recipe ${req.recipe.isPublished ? "published" : "unpublished"} successfully`,
+      message: "Recipe published successfully",
     });
   } catch (error) {
     res.status(error.statusCode || 500).json({

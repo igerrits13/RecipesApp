@@ -6,11 +6,13 @@ import { Link } from "react-router-dom";
 import RecipeRating from "./RecipeRating";
 import type { Recipe } from "../../types/Recipe";
 import RecipeReportModal from "./RecipeReportModal";
+import ValidationError from "../ValidationError";
 
 // RecipeTitle component that displays the title and heading information of the recipe
 export default function RecipeTitle() {
   // Recipe and user stores
-  const { recipe } = useRecipeStore();
+  const { recipe, publishRecipe, isSavingRecipe, publishRecipeError } =
+    useRecipeStore();
   const { user } = useAuthStore();
 
   // State to keep track of if the user is reporting the recipe
@@ -92,7 +94,11 @@ export default function RecipeTitle() {
             )}
             {/* Publish button */}
             {user && user._id === recipe.author._id && !recipe.isPublished && (
-              <button className="relative inline-block group">
+              <button
+                className="relative inline-block group"
+                onClick={() => publishRecipe(recipe.slug)}
+                disabled={isSavingRecipe}
+              >
                 <Upload className="size-4 lg:size-6 text-rosewood-500 hover:text-rosewood-300 hover:cursor-pointer" />
                 <div className="absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 whitespace-nowrap rounded bg-gray-900 px-3 py-1.5 text-xs font-medium text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">
                   Share this recipe
@@ -117,6 +123,11 @@ export default function RecipeTitle() {
               </button>
             )}
           </div>
+        </div>
+      )}
+      {publishRecipeError && (
+        <div className="place-self-end">
+          <ValidationError message={publishRecipeError} />{" "}
         </div>
       )}
       {/* Rating, users cannot rate their own recipes */}
