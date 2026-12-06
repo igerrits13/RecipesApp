@@ -48,23 +48,23 @@ export default function RecipeDescription() {
                 </>
               )}
 
-              <Clock className="size-6 text-rosewood-500 ml-2" />
+              <Clock className="size-6 text-rosewood-500 ml-2 print:hidden" />
             </>
           )}
         </div>
         {/* Servings */}
         <div className="flex px-2">
           {recipe.servings} Servings{" "}
-          <HandPlatter className="size-6 text-rosewood-500 ml-2" />
+          <HandPlatter className="size-6 text-rosewood-500 ml-2 print:hidden" />
         </div>
-        <hr className="w-full my-2 border-2 border-rosewood-500" />
+        <hr className="w-full my-2 border-2 border-rosewood-500 print:hidden" />
 
         {/* Description */}
         <div className="flex w-full h-full px-4 text-start items-center text-wrap overflow-y-auto">
           {recipe.description}
         </div>
       </div>
-      <hr className="w-full place-self-end border-2 border-rosewood-500" />
+      <hr className="w-full place-self-end border-2 border-rosewood-500 print:hidden" />
     </div>
   );
 }

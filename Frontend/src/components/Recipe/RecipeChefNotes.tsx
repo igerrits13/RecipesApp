@@ -1,9 +1,10 @@
+import { useAuthStore } from "../../store/AuthStore";
 import { useRecipeStore } from "../../store/RecipeStore";
 import ValidationError from "../ValidationError";
 
 // RecipeChefNotes component that displays additional recipe notes
 export default function RecipeChefNotes() {
-  // Recipe store
+  // Recipe and user store
   const {
     recipe,
     createNote,
@@ -12,6 +13,7 @@ export default function RecipeChefNotes() {
     isLoadingNote,
     noteError,
   } = useRecipeStore();
+  const { user } = useAuthStore();
 
   if (!recipe) return <></>;
 
@@ -41,20 +43,22 @@ export default function RecipeChefNotes() {
       Notes from the Kitchen:
       <span className="w-full my-4 px-4">{recipe?.notes}</span>
       {/* Sticky note for personal notes not seen by other users */}
-      <div className="flex flex-col place-items-center text-center place-self-end gap-6">
-        <textarea
-          className="resize-none p-2 content-center text-center h-50 w-50 bg-antique-parchment-500 font-title text-olive-500 focus:outline-none place-self-end rotate-345"
-          placeholder="Add any personal notes here!"
-          defaultValue={recipe?.userInteractions.userNote?.content}
-          maxLength={500}
-          disabled={isLoadingNote}
-          onBlur={(e) => {
-            handleNoteBlur(e.target.value.trim());
-          }}
-        ></textarea>
-        {isLoadingNote && <span>Saving note...</span>}
-        {noteError && <ValidationError message={noteError} />}
-      </div>
+      {user && (
+        <div className="flex flex-col place-items-center text-center place-self-end gap-6">
+          <textarea
+            className="resize-none p-2 content-center text-center h-50 w-50 bg-antique-parchment-500 font-title text-olive-500 focus:outline-none place-self-end rotate-345"
+            placeholder="Add any personal notes here!"
+            defaultValue={recipe?.userInteractions.userNote?.content}
+            maxLength={500}
+            disabled={isLoadingNote}
+            onBlur={(e) => {
+              handleNoteBlur(e.target.value.trim());
+            }}
+          ></textarea>
+          {isLoadingNote && <span>Saving note...</span>}
+          {noteError && <ValidationError message={noteError} />}
+        </div>
+      )}
     </div>
   );
 }

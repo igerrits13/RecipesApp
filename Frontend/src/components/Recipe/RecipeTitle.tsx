@@ -1,4 +1,4 @@
-import { Flag, NutOff, SquarePen, Upload } from "lucide-react";
+import { Flag, NutOff, Printer, SquarePen, Upload } from "lucide-react";
 import { useRecipeStore } from "../../store/RecipeStore";
 import { useAuthStore } from "../../store/AuthStore";
 import { useMemo, useState } from "react";
@@ -32,7 +32,7 @@ export default function RecipeTitle() {
 
   // Recipe title component that displays the title and heading information of the recipe
   return (
-    <div className="sm:col-start-2 px-4 py-2 flex flex-col place-items-center">
+    <div className="sm:col-start-2 px-4 py-2 flex flex-col place-items-center print:block">
       {/* Recipe title */}
       <div className="flex justify-between w-full">
         <div className="grow w-full wrap-break-word font-title focus:outline-none autofill-light text-2xl md:text-3xl lg:text-4xl">
@@ -65,7 +65,7 @@ export default function RecipeTitle() {
             {recipe.source?.note && `: ${recipe.source.note}`}
           </div>
           {/* User interaction buttons */}
-          <div className="flex shrink-0 gap-2 items-center">
+          <div className="flex shrink-0 gap-2 items-center print:hidden">
             {/* Allergen notification */}
             {user &&
               user.allergies.some((allergen) =>
@@ -83,7 +83,7 @@ export default function RecipeTitle() {
             {user && user._id === recipe.author._id && (
               <Link
                 to={`/recipe/${recipe.slug}/edit`}
-                className="relative inline-block group"
+                className="relative inline-block group print:hidden"
               >
                 <SquarePen className="size-4 lg:size-6 text-rosewood-500 hover:text-rosewood-300" />
                 <div className="hidden lg:block absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 w-max max-w-[80vw] break-all rounded bg-gray-900 px-3 py-1.5 text-xs font-medium text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">
@@ -95,7 +95,7 @@ export default function RecipeTitle() {
             {/* Publish button */}
             {user && user._id === recipe.author._id && !recipe.isPublished && (
               <button
-                className="relative inline-block group"
+                className="relative inline-block group print:hidden"
                 onClick={() => publishRecipe(recipe.slug)}
                 disabled={isSavingRecipe}
               >
@@ -106,10 +106,21 @@ export default function RecipeTitle() {
                 </div>
               </button>
             )}
+            {/* Print button */}
+            <button
+              className="relative inline-block group print:hidden"
+              onClick={() => window.print()}
+            >
+              <Printer className="size-4 lg:size-6 text-rosewood-500 hover:text-rosewood-300 hover:cursor-pointer" />
+              <div className="hidden lg:block absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 w-max max-w-[80vw] break-all rounded bg-gray-900 px-3 py-1.5 text-xs font-medium text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                Print this recipe
+                <div className="absolute top-full left-1/2 -mt-1 h-2 w-2 -translate-x-1/2 rotate-45 bg-gray-900"></div>
+              </div>
+            </button>
             {/* Report button */}
             {user && user._id !== recipe.author._id && (
               <button
-                className="relative inline-block group"
+                className="relative inline-block group print:hidden"
                 onClick={() => {
                   setReportingRecipe(recipe);
                   setIsReportOpen(true);

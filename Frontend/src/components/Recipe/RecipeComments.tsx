@@ -36,7 +36,7 @@ export default function RecipeComments() {
   };
 
   return (
-    <div className="flex flex-col px-4">
+    <div className="flex flex-col px-4 print:hidden">
       Notes from the community ({recipe.comments.totalComments}):
       {/* Post a new comment */}
       {user &&

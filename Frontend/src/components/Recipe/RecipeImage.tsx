@@ -30,7 +30,7 @@ export default function RecipeImage() {
   };
 
   return (
-    <div className="flex flex-col gap-1 w-full sm:col-start-2 items-center">
+    <div className="flex flex-col gap-1 w-full sm:col-start-2 items-center print:hidden">
       <div className="relative flex items-center justify-center w-full py-2 overflow-hidden min-h-75 max-h-[60vh]">
         <div className="relative flex items-center justify-center max-w-full max-h-full">
           {/* Recipe image or default image */}
@@ -48,16 +48,18 @@ export default function RecipeImage() {
             />
           )}
           {/* Favorite button */}
-          <button
-            type="button"
-            className={`absolute bottom-2 right-4 lg:right-6 rounded-full p-1 hover:bg-antique-parchment-300  hover:text-rosewood-400 ${isLoadingFavorite ? "bg-antique-parchment-300 text-rosewood-400" : "bg-antique-parchment-500 text-rosewood-500 cursor-pointer"}`}
-            onClick={() => handleOnFavorite()}
-            disabled={isLoadingFavorite}
-          >
-            <Heart
-              className={`size-8 ${recipe.userInteractions.isFavorited ? "fill-rosewood-500" : ""}`}
-            />
-          </button>
+          {user && (
+            <button
+              type="button"
+              className={`absolute bottom-2 right-4 lg:right-6 rounded-full p-1 hover:bg-antique-parchment-300  hover:text-rosewood-400 ${isLoadingFavorite ? "bg-antique-parchment-300 text-rosewood-400" : "bg-antique-parchment-500 text-rosewood-500 cursor-pointer"}`}
+              onClick={() => handleOnFavorite()}
+              disabled={isLoadingFavorite}
+            >
+              <Heart
+                className={`size-8 ${recipe.userInteractions.isFavorited ? "fill-rosewood-500" : ""}`}
+              />
+            </button>
+          )}
         </div>
       </div>
       {/* Newly uploaded images require approval notice */}

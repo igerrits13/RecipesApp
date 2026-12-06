@@ -22,7 +22,7 @@ export default function SecondaryNavBar() {
       <div className="font-title text-xl sm:text-2xl md:text-3xl lg:text-4xl xl:text-6xl">
         Recipe Website
       </div>
-      <div className="flex gap-2 items-center justify-end w-1/2">
+      <div className="flex gap-2 items-center justify-end w-1/2 print:hidden">
         {width > 640 ? (
           <div className="w-full md:w-3/4 xl:w-2/3 2xl:w-1/2">
             <SearchBar />
