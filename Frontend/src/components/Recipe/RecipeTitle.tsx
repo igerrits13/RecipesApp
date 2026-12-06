@@ -35,14 +35,14 @@ export default function RecipeTitle() {
     <div className="sm:col-start-2 px-4 py-2 flex flex-col place-items-center">
       {/* Recipe title */}
       <div className="flex justify-between w-full">
-        <div className="grow w-full font-title focus:outline-none autofill-light text-2xl md:text-3xl lg:text-4xl">
+        <div className="grow w-full wrap-break-word font-title focus:outline-none autofill-light text-2xl md:text-3xl lg:text-4xl">
           {recipe.title}
         </div>
       </div>
       {/* Recipe source */}
       {recipe.source && (
-        <div className="flex justify-between w-full">
-          <div className="flex">
+        <div className="flex justify-between w-full min-w-0 gap-2">
+          <div className="flex flex-wrap min-w-0">
             Inspired by{" "}
             {recipe.source?.url ? (
               <div className="relative inline-block group">
@@ -54,7 +54,7 @@ export default function RecipeTitle() {
                 >
                   {recipe.source.name}
                 </a>
-                <div className="absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 whitespace-nowrap rounded bg-gray-900 px-3 py-1.5 text-xs font-medium text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                <div className="hidden lg:block absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 w-max max-w-[80vw] break-all rounded bg-gray-900 px-3 py-1.5 text-xs font-medium text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">
                   {recipe.source.url}
                   <div className="absolute top-full left-1/2 -mt-1 h-2 w-2 -translate-x-1/2 rotate-45 bg-gray-900"></div>
                 </div>
@@ -65,7 +65,7 @@ export default function RecipeTitle() {
             {recipe.source?.note && `: ${recipe.source.note}`}
           </div>
           {/* User interaction buttons */}
-          <div className="flex gap-2">
+          <div className="flex shrink-0 gap-2 items-center">
             {/* Allergen notification */}
             {user &&
               user.allergies.some((allergen) =>
@@ -73,7 +73,7 @@ export default function RecipeTitle() {
               ) && (
                 <div className="relative inline-block group">
                   <NutOff className="size-4 lg:size-6 text-rosewood-500" />
-                  <div className="absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 whitespace-nowrap rounded bg-gray-900 px-3 py-1.5 text-xs font-medium text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                  <div className="hidden lg:block absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 w-max max-w-[80vw] break-all rounded bg-gray-900 px-3 py-1.5 text-xs font-medium text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">
                     Contains allergens
                     <div className="absolute top-full left-1/2 -mt-1 h-2 w-2 -translate-x-1/2 rotate-45 bg-gray-900"></div>
                   </div>
@@ -86,7 +86,7 @@ export default function RecipeTitle() {
                 className="relative inline-block group"
               >
                 <SquarePen className="size-4 lg:size-6 text-rosewood-500 hover:text-rosewood-300" />
-                <div className="absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 whitespace-nowrap rounded bg-gray-900 px-3 py-1.5 text-xs font-medium text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                <div className="hidden lg:block absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 w-max max-w-[80vw] break-all rounded bg-gray-900 px-3 py-1.5 text-xs font-medium text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">
                   Edit this recipe
                   <div className="absolute top-full left-1/2 -mt-1 h-2 w-2 -translate-x-1/2 rotate-45 bg-gray-900"></div>
                 </div>
@@ -100,7 +100,7 @@ export default function RecipeTitle() {
                 disabled={isSavingRecipe}
               >
                 <Upload className="size-4 lg:size-6 text-rosewood-500 hover:text-rosewood-300 hover:cursor-pointer" />
-                <div className="absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 whitespace-nowrap rounded bg-gray-900 px-3 py-1.5 text-xs font-medium text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                <div className="hidden lg:block absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 w-max max-w-[80vw] break-all rounded bg-gray-900 px-3 py-1.5 text-xs font-medium text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">
                   Share this recipe
                   <div className="absolute top-full left-1/2 -mt-1 h-2 w-2 -translate-x-1/2 rotate-45 bg-gray-900"></div>
                 </div>
@@ -116,7 +116,7 @@ export default function RecipeTitle() {
                 }}
               >
                 <Flag className="size-4 lg:size-6 text-rosewood-500 hover:text-rosewood-300 hover:cursor-pointer" />
-                <div className="absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 whitespace-nowrap rounded bg-gray-900 px-3 py-1.5 text-xs font-medium text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                <div className="hidden lg:block absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 w-max max-w-[80vw] break-all rounded bg-gray-900 px-3 py-1.5 text-xs font-medium text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">
                   Report this recipe
                   <div className="absolute top-full left-1/2 -mt-1 h-2 w-2 -translate-x-1/2 rotate-45 bg-gray-900"></div>
                 </div>

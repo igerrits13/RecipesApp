@@ -69,6 +69,4 @@ export default function RecipeViewContainer() {
       </div>
     </div>
   );
-
-  return <div>Container</div>;
 }
