@@ -1,11 +1,12 @@
 import { z } from "zod";
 import { createRecipeSchema } from "../../schemas/RecipeSchema";
 import { useRecipeStore } from "../../store/RecipeStore";
-import { useForm } from "react-hook-form";
+import { FormProvider, useForm, type SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { DEFAULT_RECIPE_FORM_VALUES } from "../../constants/Recipe.Constants";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { convertRecipeToFormData } from "../../utils/RecipeFormUtils";
+import UpdateRecipeTitle from "./UpdateRecipeTitle";
 
 // UpdateRecipeForm component outlines the form for updating a recipe.
 export default function UpdateRecipeForm() {
@@ -26,13 +27,55 @@ export default function UpdateRecipeForm() {
 
   const { reset } = methods;
 
+  // Reset the form values when the recipe changes
   useEffect(() => {
     if (recipe) {
       reset(convertRecipeToFormData(recipe));
     }
   }, [recipe, reset]);
 
-  console.log("UpdateRecipeForm methods:", methods.getValues());
+  const [width, setWidth] = useState<number>(
+    typeof window !== "undefined" ? window.innerWidth : 0,
+  );
 
-  return <div>Test</div>;
+  // Add an evenet listener to update the width state when the window is resized
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const handleResize = () => setWidth(window.innerWidth);
+      window.addEventListener("resize", handleResize);
+      return () => window.removeEventListener("resize", handleResize);
+    }
+  });
+
+  // Function to handle form submission
+  const onSubmit: SubmitHandler<UpdateRecipeData> = async (data) => {
+    try {
+      // Convert all data into a formData object to send to the backend
+      const formData = new FormData();
+
+      formData.append("title", data.title);
+      formData.append("description", data.description);
+
+      console.log("Form data submitted:", data);
+    } catch (error) {
+      console.error("Error submitting form:", error);
+    }
+  };
+
+  return (
+    <FormProvider {...methods}>
+      <form className="flex flex-col" onSubmit={methods.handleSubmit(onSubmit)}>
+        <div className="md:grid md:grid-cols-[1fr_4fr]">
+          <UpdateRecipeTitle width={width} />
+        </div>
+        <button
+          className={`place-self-center w-1/2 sm:w-1/3 lg:w-1/4 2xl:w-1/6 mt-4 text-center rounded-full ${methods.formState.isSubmitting ? "bg-rosewood-300" : "bg-rosewood-500"} text-white py-1 px-3 sm:py-2 sm:px-5 cursor-pointer hover:bg-rosewood-300`}
+          type="submit"
+          disabled={methods.formState.isSubmitting}
+        >
+          {methods.formState.isSubmitting ? "Updating..." : "Update Recipe"}
+        </button>
+      </form>
+    </FormProvider>
+  );
 }

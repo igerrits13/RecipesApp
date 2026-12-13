@@ -5,12 +5,12 @@ import type { CreateRecipeData } from "../../types/Recipe";
 import ValidationError from "../ValidationError";
 
 // Props for the CreateRecipeTitle component
-type ChildProps = {
+type CreateRecipeTitleProps = {
   width: number;
 };
 
 // CreateRecipeTitle component takes in and stores the title and inspiration information for a new recipe
-export default function CreateRecipeTitle({ width }: ChildProps) {
+export default function CreateRecipeTitle({ width }: CreateRecipeTitleProps) {
   const {
     register,
     setValue,
