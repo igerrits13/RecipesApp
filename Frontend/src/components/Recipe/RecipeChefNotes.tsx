@@ -44,7 +44,9 @@ export default function RecipeChefNotes() {
       <span className="w-full my-4 px-4">{recipe?.notes}</span>
       {/* Sticky note for personal notes not seen by other users */}
       {user && (
-        <div className="flex flex-col place-items-center text-center place-self-end gap-6">
+        <div
+          className={`flex flex-col place-items-center text-center place-self-end gap-6 ${recipe?.userInteractions.userNote ? "" : "print:hidden"}`}
+        >
           <textarea
             className="resize-none p-2 content-center text-center h-50 w-50 bg-antique-parchment-500 font-title text-olive-500 focus:outline-none place-self-end rotate-345"
             placeholder="Add any personal notes here!"

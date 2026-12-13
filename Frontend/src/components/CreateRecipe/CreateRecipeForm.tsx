@@ -16,8 +16,9 @@ import { useNavigate } from "react-router-dom";
 import { useRecipeStore } from "../../store/RecipeStore";
 import ValidationError from "../ValidationError";
 
+// CreateRecipeForm component outlines the form for creating a new recipe.
 export default function CreateRecipeForm() {
-  // Alow navigation
+  // Allow navigation
   const navigate = useNavigate();
 
   // Access the create recipe function from the recipe store

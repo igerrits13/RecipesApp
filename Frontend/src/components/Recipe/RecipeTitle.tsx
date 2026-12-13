@@ -82,7 +82,7 @@ export default function RecipeTitle() {
             {/* Edit button */}
             {user && user._id === recipe.author._id && (
               <Link
-                to={`/recipe/${recipe.slug}/edit`}
+                to={`/recipe/${recipe.slug}/update`}
                 className="relative inline-block group print:hidden"
               >
                 <SquarePen className="size-4 lg:size-6 text-rosewood-500 hover:text-rosewood-300" />
