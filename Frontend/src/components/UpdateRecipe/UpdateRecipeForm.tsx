@@ -10,6 +10,7 @@ import UpdateRecipeTitle from "./UpdateRecipeTitle";
 import UpdateRecipeDescription from "./UpdateRecipeDescription";
 import UpdateRecipeImage from "./UpdateRecipeImage";
 import { compressRecipeImage } from "../../utils/ImageHelpers";
+import UpdateRecipeIngredients from "./UpdateRecipeIngredients";
 
 // UpdateRecipeForm component outlines the form for updating a recipe.
 export default function UpdateRecipeForm() {
@@ -59,6 +60,16 @@ export default function UpdateRecipeForm() {
       formData.append("title", data.title);
       formData.append("description", data.description);
 
+      // Convert preptime and cooktime to seconds
+      const preptimeSeconds =
+        data.preptime.hours * 3600 + data.preptime.minutes * 60;
+      formData.append("preptimeSeconds", preptimeSeconds.toString());
+      const cooktimeSeconds =
+        data.cooktime.hours * 3600 + data.cooktime.minutes * 60;
+      formData.append("cooktimeSeconds", cooktimeSeconds.toString());
+
+      formData.append("servings", data.servings.toString());
+
       // Add the image if one is provided
       if (data.image) {
         const compressedImage = await compressRecipeImage(data.image);
@@ -67,6 +78,12 @@ export default function UpdateRecipeForm() {
       }
 
       formData.append("removeImage", String(data.removeImage));
+
+      // Convert the ingredient sections into a JSON string and add it to the formData object
+      formData.append(
+        "ingredientSections",
+        JSON.stringify(data.ingredientSections),
+      );
 
       console.log("Form data submitted:", data);
     } catch (error) {
@@ -88,6 +105,7 @@ export default function UpdateRecipeForm() {
               <UpdateRecipeDescription /> <UpdateRecipeImage />
             </>
           )}
+          <UpdateRecipeIngredients />
         </div>
         <button
           className={`place-self-center w-1/2 sm:w-1/3 lg:w-1/4 2xl:w-1/6 mt-4 text-center rounded-full ${methods.formState.isSubmitting ? "bg-rosewood-300" : "bg-rosewood-500"} text-white py-1 px-3 sm:py-2 sm:px-5 cursor-pointer hover:bg-rosewood-300`}

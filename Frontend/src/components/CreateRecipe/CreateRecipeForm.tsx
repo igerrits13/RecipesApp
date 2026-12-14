@@ -57,15 +57,6 @@ export default function CreateRecipeForm() {
       formData.append("title", data.title);
       formData.append("description", data.description);
 
-      // Convert the ingredient sections into a JSON string and add it to the formData object
-      formData.append(
-        "ingredientSections",
-        JSON.stringify(data.ingredientSections),
-      );
-
-      // Convert the step sections into a JSON string and add it to the formData object
-      formData.append("stepSections", JSON.stringify(data.stepSections));
-
       // Convert preptime and cooktime to seconds
       const preptimeSeconds =
         data.preptime.hours * 3600 + data.preptime.minutes * 60;
@@ -82,6 +73,15 @@ export default function CreateRecipeForm() {
 
         formData.append("image", compressedImage);
       }
+
+      // Convert the ingredient sections into a JSON string and add it to the formData object
+      formData.append(
+        "ingredientSections",
+        JSON.stringify(data.ingredientSections),
+      );
+
+      // Convert the step sections into a JSON string and add it to the formData object
+      formData.append("stepSections", JSON.stringify(data.stepSections));
 
       // Add the notes if one is provided
       if (data.notes) {
