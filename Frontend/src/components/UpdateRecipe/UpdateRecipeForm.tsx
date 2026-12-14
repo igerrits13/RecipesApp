@@ -11,6 +11,7 @@ import UpdateRecipeDescription from "./UpdateRecipeDescription";
 import UpdateRecipeImage from "./UpdateRecipeImage";
 import { compressRecipeImage } from "../../utils/ImageHelpers";
 import UpdateRecipeIngredients from "./UpdateRecipeIngredients";
+import UpdateRecipeSteps from "./UpdateRecipeSteps";
 
 // UpdateRecipeForm component outlines the form for updating a recipe.
 export default function UpdateRecipeForm() {
@@ -85,6 +86,9 @@ export default function UpdateRecipeForm() {
         JSON.stringify(data.ingredientSections),
       );
 
+      // Convert the step sections into a JSON string and add it to the formData object
+      formData.append("stepSections", JSON.stringify(data.stepSections));
+
       console.log("Form data submitted:", data);
     } catch (error) {
       console.error("Error submitting form:", error);
@@ -106,6 +110,7 @@ export default function UpdateRecipeForm() {
             </>
           )}
           <UpdateRecipeIngredients />
+          <UpdateRecipeSteps />
         </div>
         <button
           className={`place-self-center w-1/2 sm:w-1/3 lg:w-1/4 2xl:w-1/6 mt-4 text-center rounded-full ${methods.formState.isSubmitting ? "bg-rosewood-300" : "bg-rosewood-500"} text-white py-1 px-3 sm:py-2 sm:px-5 cursor-pointer hover:bg-rosewood-300`}
