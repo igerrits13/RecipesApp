@@ -11,6 +11,7 @@ type CreateRecipeMetadataSingleProps = {
   handleRemoveSection: (index: number) => void;
 };
 
+// CreateRecipeMetadataSingle component displays a single line of metadata
 export default function CreateRecipeMetadataSingle({
   metadataName,
   index,

@@ -55,11 +55,11 @@ export const convertRecipeToFormData = (
       }
     : null,
 
-  tags: recipe.tags.map((tag) => tag._id),
-  cuisines: recipe.cuisines.map((cuisine) => cuisine._id),
-  meals: recipe.meals.map((meal) => meal._id),
-  holidays: recipe.holidays.map((holiday) => holiday._id),
-  seasons: recipe.seasons.map((season) => season._id),
+  tags: recipe.tags.map((tag) => tag.title),
+  cuisines: recipe.cuisines.map((cuisine) => cuisine.title),
+  meals: recipe.meals.map((meal) => meal.title),
+  holidays: recipe.holidays.map((holiday) => holiday.title),
+  seasons: recipe.seasons.map((season) => season.title),
 
   isPublished: recipe.isPublished,
 });

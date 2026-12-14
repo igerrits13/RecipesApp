@@ -1,3 +1,6 @@
+// Maximum linked recipes
+export const MAX_LINKED_RECIPES = 3;
+
 // Recipe form default values
 export const DEFAULT_RECIPE_FORM_VALUES = {
   title: "",

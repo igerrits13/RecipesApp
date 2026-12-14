@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import RecipeCardTemplate from "../RecipeCardTemplate";
 
+// CreateRecipeLinkedRecipeCard component displays the current linked recipes
 export default function CreateRecipeLinkedRecipeCard({
   recipe,
   linkedRecipeIndex,

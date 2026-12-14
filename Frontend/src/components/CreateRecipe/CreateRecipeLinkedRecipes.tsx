@@ -3,8 +3,7 @@ import CreateRecipeLinkedRecipeAdd from "./CreateRecipeLinkedRecipeAdd";
 import type { RecipeFormData } from "../../types/Recipe";
 import CreateRecipeLinkedRecipeCard from "./CreateRecipeLinkedRecipeCard";
 import ValidationError from "../ValidationError";
-
-const MAX_LINKED_RECIPES = 3;
+import { MAX_LINKED_RECIPES } from "../../constants/Recipe.Constants";
 
 // CreateRecipeLinkedRecipes component that allows users to add linked recipes to a recipe they are createing
 export default function CreateRecipeLinkedRecipes() {

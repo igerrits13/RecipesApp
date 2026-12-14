@@ -3,6 +3,7 @@ import RecipeCardTemplate from "../RecipeCardTemplate";
 import type { UseFieldArrayAppend } from "react-hook-form";
 import type { RecipeFormData } from "../../types/Recipe";
 
+// CreateRecipeLinkedRecipeAdd component allows the user to add additional linked recipes
 export default function CreateRecipeLinkedRecipeAdd({
   maxLinkedRecipes,
   totalLinkedRecipes,

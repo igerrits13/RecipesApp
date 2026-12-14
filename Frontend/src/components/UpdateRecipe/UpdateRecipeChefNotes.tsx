@@ -1,0 +1,30 @@
+import { useFormContext } from "react-hook-form";
+import type { RecipeFormData } from "../../types/Recipe";
+import ValidationError from "../ValidationError";
+
+// UpdateRecipeChefNotes component that allows users to update notes for a recipe
+export default function UpdateRecipeChefNotes() {
+  const {
+    register,
+    setValue,
+    formState: { errors },
+  } = useFormContext<RecipeFormData>();
+
+  return (
+    <div className="flex flex-col w-full h-full">
+      Notes from the Kitchen:
+      <textarea
+        className="field-sizing-content overflow-hidden w-full my-4 px-4 bg-gray-300 resize-none text-olive-500 focus:outline-none"
+        placeholder="Add additional cooking notes or instructions here..."
+        {...register("notes")}
+        onBlur={(e) => {
+          const trimmedNotes = e.target.value.trim();
+          setValue("notes", trimmedNotes, { shouldValidate: true });
+        }}
+      />
+      {errors.notes?.message && (
+        <ValidationError message={errors.notes.message} />
+      )}
+    </div>
+  );
+}

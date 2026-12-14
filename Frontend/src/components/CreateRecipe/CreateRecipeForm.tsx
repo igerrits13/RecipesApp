@@ -55,6 +55,14 @@ export default function CreateRecipeForm() {
       const formData = new FormData();
 
       formData.append("title", data.title);
+
+      // Add the source if one is provided
+      if (data.source) {
+        formData.append("source", JSON.stringify(data.source));
+      }
+
+      formData.append("isPublished", data.isPublished.toString());
+
       formData.append("description", data.description);
 
       // Convert preptime and cooktime to seconds
@@ -93,11 +101,6 @@ export default function CreateRecipeForm() {
         formData.append("linkedRecipes", JSON.stringify(data.linkedRecipes));
       }
 
-      // Add the source if one is provided
-      if (data.source) {
-        formData.append("source", JSON.stringify(data.source));
-      }
-
       // Add additional metadata if provided
       if (data.tags.length > 0) {
         formData.append("tags", JSON.stringify(data.tags));
@@ -114,8 +117,6 @@ export default function CreateRecipeForm() {
       if (data.seasons.length > 0) {
         formData.append("seasons", JSON.stringify(data.seasons));
       }
-
-      formData.append("isPublished", data.isPublished.toString());
 
       await createRecipe(formData);
 
