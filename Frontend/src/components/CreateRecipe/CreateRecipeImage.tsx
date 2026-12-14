@@ -1,6 +1,6 @@
 import { ImagePlus, X } from "lucide-react";
 import { useFormContext, useWatch } from "react-hook-form";
-import type { CreateRecipeData } from "../../types/Recipe";
+import type { RecipeFormData } from "../../types/Recipe";
 import ValidationError from "../ValidationError";
 
 // CreateRecipeImage component takes in and stores the image information for a new recipe
@@ -10,7 +10,7 @@ export default function CreateRecipeImage() {
     setValue,
     control,
     formState: { errors, isLoading },
-  } = useFormContext<CreateRecipeData>();
+  } = useFormContext<RecipeFormData>();
 
   // State of the active recipe image
   const selectedImage = useWatch({ control, name: "image" });

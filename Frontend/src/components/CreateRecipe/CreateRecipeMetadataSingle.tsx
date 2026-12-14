@@ -1,5 +1,5 @@
 import { useFormContext } from "react-hook-form";
-import type { CreateRecipeData } from "../../types/Recipe";
+import type { RecipeFormData } from "../../types/Recipe";
 import { Minus } from "lucide-react";
 import ValidationError from "../ValidationError";
 
@@ -21,7 +21,7 @@ export default function CreateRecipeMetadataSingle({
     register,
     setValue,
     formState: { errors },
-  } = useFormContext<CreateRecipeData>();
+  } = useFormContext<RecipeFormData>();
 
   const metadataError = errors[metadataName]?.[index];
 

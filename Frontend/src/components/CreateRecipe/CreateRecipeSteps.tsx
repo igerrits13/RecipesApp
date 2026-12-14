@@ -1,5 +1,5 @@
 import { useFieldArray, useFormContext } from "react-hook-form";
-import type { CreateRecipeData } from "../../types/Recipe";
+import type { RecipeFormData } from "../../types/Recipe";
 import CreateRecipeStepSection from "./CreateRecipeStepSection";
 import { Plus } from "lucide-react";
 import ValidationError from "../ValidationError";
@@ -9,7 +9,7 @@ export default function CreateRecipeSteps() {
   // React hook form for tracking step sections
   const {
     formState: { errors },
-  } = useFormContext<CreateRecipeData>();
+  } = useFormContext<RecipeFormData>();
 
   const {
     fields: sectionFields,

@@ -1,6 +1,6 @@
 import { useFieldArray, useFormContext } from "react-hook-form";
 import CreateRecipeLinkedRecipeAdd from "./CreateRecipeLinkedRecipeAdd";
-import type { CreateRecipeData } from "../../types/Recipe";
+import type { RecipeFormData } from "../../types/Recipe";
 import CreateRecipeLinkedRecipeCard from "./CreateRecipeLinkedRecipeCard";
 import ValidationError from "../ValidationError";
 
@@ -11,7 +11,7 @@ export default function CreateRecipeLinkedRecipes() {
   const {
     control,
     formState: { errors },
-  } = useFormContext<CreateRecipeData>();
+  } = useFormContext<RecipeFormData>();
 
   const {
     fields: linkedRecipeFields,

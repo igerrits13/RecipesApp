@@ -20,6 +20,7 @@ export const DEFAULT_RECIPE_FORM_VALUES = {
   cooktime: { hours: 0, minutes: 0 },
   servings: 0,
   image: null,
+  removeImage: false,
   notes: "",
   linkedRecipes: [],
   source: null,

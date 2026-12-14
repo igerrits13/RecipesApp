@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { createRecipeSchema } from "../../schemas/RecipeSchema";
+import { recipeDataSchema } from "../../schemas/RecipeSchema";
 import { useRecipeStore } from "../../store/RecipeStore";
 import { FormProvider, useForm, type SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -7,6 +7,9 @@ import { DEFAULT_RECIPE_FORM_VALUES } from "../../constants/Recipe.Constants";
 import { useEffect, useState } from "react";
 import { convertRecipeToFormData } from "../../utils/RecipeFormUtils";
 import UpdateRecipeTitle from "./UpdateRecipeTitle";
+import UpdateRecipeDescription from "./UpdateRecipeDescription";
+import UpdateRecipeImage from "./UpdateRecipeImage";
+import { compressRecipeImage } from "../../utils/ImageHelpers";
 
 // UpdateRecipeForm component outlines the form for updating a recipe.
 export default function UpdateRecipeForm() {
@@ -14,14 +17,14 @@ export default function UpdateRecipeForm() {
   const { recipe } = useRecipeStore();
 
   // Type for the form values
-  type UpdateRecipeData = z.infer<typeof createRecipeSchema>;
+  type UpdateRecipeData = z.infer<typeof recipeDataSchema>;
 
   // React hook form
   const methods = useForm<UpdateRecipeData>({
     defaultValues: recipe
       ? convertRecipeToFormData(recipe)
       : DEFAULT_RECIPE_FORM_VALUES,
-    resolver: zodResolver(createRecipeSchema),
+    resolver: zodResolver(recipeDataSchema),
     mode: "onBlur",
   });
 
@@ -56,6 +59,15 @@ export default function UpdateRecipeForm() {
       formData.append("title", data.title);
       formData.append("description", data.description);
 
+      // Add the image if one is provided
+      if (data.image) {
+        const compressedImage = await compressRecipeImage(data.image);
+
+        formData.append("image", compressedImage);
+      }
+
+      formData.append("removeImage", String(data.removeImage));
+
       console.log("Form data submitted:", data);
     } catch (error) {
       console.error("Error submitting form:", error);
@@ -67,6 +79,15 @@ export default function UpdateRecipeForm() {
       <form className="flex flex-col" onSubmit={methods.handleSubmit(onSubmit)}>
         <div className="md:grid md:grid-cols-[1fr_4fr]">
           <UpdateRecipeTitle width={width} />
+          {width <= 768 ? (
+            <>
+              <UpdateRecipeImage /> <UpdateRecipeDescription />
+            </>
+          ) : (
+            <>
+              <UpdateRecipeDescription /> <UpdateRecipeImage />
+            </>
+          )}
         </div>
         <button
           className={`place-self-center w-1/2 sm:w-1/3 lg:w-1/4 2xl:w-1/6 mt-4 text-center rounded-full ${methods.formState.isSubmitting ? "bg-rosewood-300" : "bg-rosewood-500"} text-white py-1 px-3 sm:py-2 sm:px-5 cursor-pointer hover:bg-rosewood-300`}

@@ -2,14 +2,14 @@ import { Plus } from "lucide-react";
 import CreateRecipeIngredientSection from "./CreateRecipeIngredientSection";
 import { useFieldArray, useFormContext } from "react-hook-form";
 import ValidationError from "../ValidationError";
-import type { CreateRecipeData } from "../../types/Recipe";
+import type { RecipeFormData } from "../../types/Recipe";
 
 // CreateRecipeIngredients component is a wrapper for all ingredient sections and allows for adding/removing sections
 export default function CreateRecipeIngredients() {
   // React hook form for tracking ingredient sections
   const {
     formState: { errors },
-  } = useFormContext<CreateRecipeData>();
+  } = useFormContext<RecipeFormData>();
 
   const {
     fields: sectionFields,

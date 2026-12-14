@@ -2773,6 +2773,7 @@ describe("PUT /api/v1/recipes/:recipeSlug", () => {
         },
       ]),
       linkedRecipes: JSON.stringify([]),
+      removeImage: true,
     };
 
     const response = await loginAgent1
@@ -2843,6 +2844,7 @@ describe("PUT /api/v1/recipes/:recipeSlug", () => {
         },
       ]),
       linkedRecipes: JSON.stringify([]),
+      removeImage: true,
     };
 
     const response = await loginAgent1
@@ -2992,6 +2994,7 @@ describe("PUT /api/v1/recipes/:recipeSlug", () => {
         },
       ]),
       linkedRecipes: JSON.stringify([]),
+      removeImage: true,
     };
 
     const response = await loginAgent1

@@ -1,11 +1,11 @@
 import type z from "zod";
 import type { Recipe } from "../types/Recipe";
-import type { createRecipeSchema } from "../schemas/RecipeSchema";
+import type { recipeDataSchema } from "../schemas/RecipeSchema";
 
 // Helper function to convert recipe data into the format expected by the form
 export const convertRecipeToFormData = (
   recipe: Recipe,
-): z.infer<typeof createRecipeSchema> => ({
+): z.infer<typeof recipeDataSchema> => ({
   title: recipe.title,
   description: recipe.description,
 

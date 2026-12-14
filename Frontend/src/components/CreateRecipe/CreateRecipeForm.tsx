@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { createRecipeSchema } from "../../schemas/RecipeSchema";
+import { recipeDataSchema } from "../../schemas/RecipeSchema";
 import { FormProvider, useForm, type SubmitHandler } from "react-hook-form";
 import CreateRecipeTitle from "./CreateRecipeTitle";
 import CreateRecipeImage from "./CreateRecipeImage";
@@ -15,6 +15,7 @@ import CreateRecipeMetadata from "./CreateRecipeMetadata";
 import { useNavigate } from "react-router-dom";
 import { useRecipeStore } from "../../store/RecipeStore";
 import ValidationError from "../ValidationError";
+import { DEFAULT_RECIPE_FORM_VALUES } from "../../constants/Recipe.Constants";
 
 // CreateRecipeForm component outlines the form for creating a new recipe.
 export default function CreateRecipeForm() {
@@ -25,42 +26,12 @@ export default function CreateRecipeForm() {
   const { createRecipe, createRecipeError } = useRecipeStore();
 
   // Type for the form values
-  type CreateRecipeData = z.infer<typeof createRecipeSchema>;
+  type CreateRecipeData = z.infer<typeof recipeDataSchema>;
 
   // React hook form
   const methods = useForm<CreateRecipeData>({
-    defaultValues: {
-      title: "",
-      description: "",
-      ingredientSections: [
-        {
-          sectionTitle: "",
-          ingredients: [
-            {
-              quantity: null,
-              measurement: null,
-              ingredient: "",
-              additionalInfo: "",
-            },
-          ],
-        },
-      ],
-      stepSections: [{ sectionTitle: "", steps: [""] }],
-      preptime: { hours: 0, minutes: 0 },
-      cooktime: { hours: 0, minutes: 0 },
-      servings: 0,
-      image: null,
-      notes: "",
-      linkedRecipes: [],
-      source: null,
-      tags: [],
-      cuisines: [],
-      meals: [],
-      holidays: [],
-      seasons: [],
-      isPublished: false,
-    },
-    resolver: zodResolver(createRecipeSchema),
+    defaultValues: DEFAULT_RECIPE_FORM_VALUES,
+    resolver: zodResolver(recipeDataSchema),
     mode: "onBlur",
   });
 

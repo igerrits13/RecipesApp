@@ -1,5 +1,5 @@
 import { useFormContext } from "react-hook-form";
-import type { CreateRecipeData } from "../../types/Recipe";
+import type { RecipeFormData } from "../../types/Recipe";
 import ValidationError from "../ValidationError";
 import { Clock, HandPlatter } from "lucide-react";
 
@@ -9,7 +9,7 @@ export default function CreateRecipeDescription() {
     register,
     setValue,
     formState: { errors },
-  } = useFormContext<CreateRecipeData>();
+  } = useFormContext<RecipeFormData>();
 
   return (
     <div className="flex flex-col w-full h-full">

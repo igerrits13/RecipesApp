@@ -1,5 +1,5 @@
 import { useFormContext, useWatch } from "react-hook-form";
-import type { CreateRecipeData } from "../../types/Recipe";
+import type { RecipeFormData } from "../../types/Recipe";
 import { Minus, Plus } from "lucide-react";
 import CreateRecipeStepSingle from "./CreateRecipeStepSingle";
 import ValidationError from "../ValidationError";
@@ -17,7 +17,7 @@ export default function CreateRecipeStepSection({
     register,
     setValue,
     formState: { errors },
-  } = useFormContext<CreateRecipeData>();
+  } = useFormContext<RecipeFormData>();
 
   const values = useWatch({
     name: `stepSections.${sectionIndex}.steps`,

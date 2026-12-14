@@ -129,6 +129,7 @@ export async function updateRecipe(req, res) {
       updatedRecipeData: validatedRecipe,
       oldRecipe: req.recipe,
       imagePath: req.file?.path,
+      removeImage: req.body.removeImage === "true",
       userId: req.user._id,
     });
 

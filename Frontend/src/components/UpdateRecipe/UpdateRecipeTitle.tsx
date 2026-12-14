@@ -1,5 +1,5 @@
 import { useFormContext } from "react-hook-form";
-import type { CreateRecipeData } from "../../types/Recipe";
+import type { RecipeFormData } from "../../types/Recipe";
 import { useState } from "react";
 import { Square, SquareCheck } from "lucide-react";
 import ValidationError from "../ValidationError";
@@ -17,7 +17,7 @@ export default function UpdateRecipeTitle({ width }: UpdateRecipeTitleProps) {
     watch,
     clearErrors,
     formState: { errors },
-  } = useFormContext<CreateRecipeData>();
+  } = useFormContext<RecipeFormData>();
 
   // State to track if the recipe will have a source and if the recipe should be public
   const [hasSource, setHasSource] = useState(register("source") !== null);

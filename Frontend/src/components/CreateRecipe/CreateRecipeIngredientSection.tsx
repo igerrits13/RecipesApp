@@ -1,5 +1,5 @@
 import { Minus, Plus } from "lucide-react";
-import type { CreateRecipeData } from "../../types/Recipe";
+import type { RecipeFormData } from "../../types/Recipe";
 import { useFieldArray, useFormContext } from "react-hook-form";
 import ValidationError from "../ValidationError";
 import CreateRecipeIngredientSingle from "./CreateRecipeIngredientSingle";
@@ -17,7 +17,7 @@ export default function CreateRecipeIngredientSection({
     register,
     setValue,
     formState: { errors },
-  } = useFormContext<CreateRecipeData>();
+  } = useFormContext<RecipeFormData>();
 
   const {
     fields: ingredientFields,

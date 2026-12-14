@@ -56,7 +56,7 @@ const durationSchema = z
   });
 
 // Zod schema for the form values and errors for creating a new recipe
-export const createRecipeSchema = z.object({
+export const recipeDataSchema = z.object({
   title: z
     .string()
     .trim()
@@ -162,6 +162,7 @@ export const createRecipeSchema = z.object({
         });
       }
     }),
+  removeImage: z.boolean().optional(), // Optional field to indicate if the image should be removed
   notes: z.string().trim().max(2000, "Notes must be at most 2000 characters"),
   linkedRecipes: z
     .array(

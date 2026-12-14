@@ -55,15 +55,16 @@ export interface Recipe {
 }
 
 // Interface for creating a recipe
-export interface CreateRecipeData {
+export interface RecipeFormData {
   title: string;
   description: string;
-  ingredientSections: CreateIngredientSectionData[];
-  stepSections: CreateStepSectionData[];
+  ingredientSections: IngredientSectionFormData[];
+  stepSections: StepSectionFormData[];
   preptime: { hours: number; minutes: number };
   cooktime: { hours: number; minutes: number };
   servings: number;
   image: File | null;
+  removeImage: boolean;
   notes: string;
   linkedRecipes: {
     recipeId: string;
@@ -107,7 +108,7 @@ export interface Image {
 }
 
 // Interface for creating an ingredient section
-export interface CreateIngredientSectionData {
+export interface IngredientSectionFormData {
   sectionTitle: string;
   ingredients: CreateRecipeIngredientData[];
 }
@@ -128,7 +129,7 @@ export interface StepSection {
 }
 
 // Interface for creating a step section
-export interface CreateStepSectionData {
+export interface StepSectionFormData {
   sectionTitle: string;
   steps: string[];
 }

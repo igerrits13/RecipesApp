@@ -960,6 +960,7 @@ export async function validateAndUpdateRecipe({
   updatedRecipeData,
   oldRecipe,
   imagePath,
+  removeImage,
   userId,
 }) {
   let newSlug = null;
@@ -1090,13 +1091,16 @@ export async function validateAndUpdateRecipe({
     publicId = uploadedImage?.publicId ?? null;
   }
 
-  // If no new image was provided, remove the old one if it exists
-  if (!imagePath && oldRecipe.image?.publicId) {
-    try {
-      await deletePhoto(oldRecipe.image?.publicId);
-    } catch (deleteError) {
-      throw deleteError;
-    }
+  // Ensure the most up to date image is kept
+  let image = oldRecipe.image;
+  if (imagePath) {
+    image = {
+      imageURL,
+      publicId,
+      isApproved: false,
+    };
+  } else if (removeImage) {
+    image = null;
   }
 
   // Update all applicable fields in the recipe object
@@ -1115,7 +1119,7 @@ export async function validateAndUpdateRecipe({
             ? updatedRecipeData.description
             : oldRecipe.description,
         ingredientSections:
-          ingredientSectionIds.length > 0
+          updatedRecipeData.ingredientSections !== undefined
             ? ingredientSectionIds
             : oldRecipe.ingredientSections,
         stepSections:
@@ -1134,7 +1138,7 @@ export async function validateAndUpdateRecipe({
           updatedRecipeData.servings !== undefined
             ? Number(updatedRecipeData.servings)
             : oldRecipe.servings,
-        image: imageURL ? { imageURL, publicId, isApproved: false } : null,
+        image: image,
         notes:
           updatedRecipeData.notes !== undefined
             ? updatedRecipeData.notes
@@ -1173,15 +1177,11 @@ export async function validateAndUpdateRecipe({
   }
 
   // Delete the old recipe image if it exists
-  if (
-    imagePath &&
-    oldRecipe.image?.publicId &&
-    oldRecipe.image.publicId !== publicId
-  ) {
+  if (removeImage && oldRecipe.image?.publicId) {
     try {
-      await deletePhoto(oldRecipe.image.publicId);
+      await deletePhoto(oldRecipe.image?.publicId);
     } catch (deleteError) {
-      throw deleteError;
+      console.error("Failed to delete old recipe image:", deleteError);
     }
   }
 

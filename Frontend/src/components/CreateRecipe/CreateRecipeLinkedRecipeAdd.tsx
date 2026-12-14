@@ -1,7 +1,7 @@
 import { Plus } from "lucide-react";
 import RecipeCardTemplate from "../RecipeCardTemplate";
 import type { UseFieldArrayAppend } from "react-hook-form";
-import type { CreateRecipeData } from "../../types/Recipe";
+import type { RecipeFormData } from "../../types/Recipe";
 
 export default function CreateRecipeLinkedRecipeAdd({
   maxLinkedRecipes,
@@ -12,7 +12,7 @@ export default function CreateRecipeLinkedRecipeAdd({
   maxLinkedRecipes: number;
   totalLinkedRecipes: number;
   linkedRecipeType: "component" | "pairing" | "variation";
-  appendLinkedRecipe: UseFieldArrayAppend<CreateRecipeData, "linkedRecipes">;
+  appendLinkedRecipe: UseFieldArrayAppend<RecipeFormData, "linkedRecipes">;
 }) {
   const cardContents = (
     <button

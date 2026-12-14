@@ -2599,6 +2599,7 @@ describe("validateAndUpdateRecipe", () => {
       updatedRecipeData: updatedData,
       oldRecipe: existingRecipe,
       imagePath: "tmp/test-image2.jpg",
+      removeImage: true,
       userId: testUser._id,
     });
 
@@ -2677,6 +2678,7 @@ describe("validateAndUpdateRecipe", () => {
     const result = await validateAndUpdateRecipe({
       updatedRecipeData: updatedData,
       oldRecipe: existingRecipe,
+      removeImage: true,
       userId: testUser._id,
     });
 
@@ -2846,19 +2848,23 @@ describe("validateAndUpdateRecipe", () => {
       ...fullTestRecipeDataCompleteNonJSON,
     };
 
-    await expect(
-      validateAndUpdateRecipe({
-        updatedRecipeData: updatedData,
-        oldRecipe: existingRecipe,
-        imagePath: "tmp/test-image2.jpg",
-        userId: testUser._id,
-      }),
-    ).rejects.toThrow(deleteError);
+    const updatedRecipe = await validateAndUpdateRecipe({
+      updatedRecipeData: updatedData,
+      oldRecipe: existingRecipe,
+      imagePath: "tmp/test-image2.jpg",
+      removeImage: true,
+      userId: testUser._id,
+    });
 
     expect(mockUploadPhoto).toHaveBeenCalledTimes(1);
     expect(mockUploadPhoto).toHaveBeenCalledWith("tmp/test-image2.jpg");
     expect(mockDeletePhoto).toHaveBeenCalledTimes(1);
     expect(mockDeletePhoto).toHaveBeenCalledWith("test-image");
+
+    expect(updatedRecipe.image.imageURL).toBe(
+      "https://res.cloudinary.com/test/image/upload/v1234567891/test-image2.jpg",
+    );
+    expect(updatedRecipe.image.publicId).toBe("test-image2");
 
     const recipeAfterFailedUpdate = await Recipe.findById(existingRecipe._id);
     expect(recipeAfterFailedUpdate.image.imageURL).toBe(
