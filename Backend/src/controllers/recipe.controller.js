@@ -125,7 +125,7 @@ export async function updateRecipe(req, res) {
   try {
     const validatedRecipe = await validateRecipeData(req.body);
     // Confirm the request body has valid fields and update the recipe in the database
-    const recipe = await validateAndUpdateRecipe({
+    const returnRecipeSlug = await validateAndUpdateRecipe({
       updatedRecipeData: validatedRecipe,
       oldRecipe: req.recipe,
       imagePath: req.file?.path,
@@ -133,10 +133,8 @@ export async function updateRecipe(req, res) {
       userId: req.user._id,
     });
 
-    const returnRecipe = await populateRecipe(recipe._id, req.user._id);
-
     res.status(200).json({
-      recipe: returnRecipe,
+      recipeSlug: returnRecipeSlug,
       success: true,
       message: "Recipe updated successfully",
     });

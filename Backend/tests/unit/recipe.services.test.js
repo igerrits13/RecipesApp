@@ -2244,24 +2244,30 @@ describe("validateAndUpdateRecipe", () => {
       userId: testUser._id,
     });
 
-    expect(result._id.toString()).toBe(existingRecipe._id.toString());
-    expect(result.title).toBe(fullTestRecipeDataCompleteNonJSON.title);
-    expect(result.slug).toBe("full-test-recipe");
-    expect(result.description).toBe(
+    expect(result).toBe("full-test-recipe");
+
+    const updatedRecipe = await Recipe.findById(existingRecipe._id);
+
+    expect(updatedRecipe._id.toString()).toBe(existingRecipe._id.toString());
+    expect(updatedRecipe.title).toBe(fullTestRecipeDataCompleteNonJSON.title);
+    expect(updatedRecipe.description).toBe(
       fullTestRecipeDataCompleteNonJSON.description,
     );
-    expect(result.ingredientSections).toHaveLength(
+    expect(updatedRecipe.ingredientSections).toHaveLength(
       fullTestRecipeDataCompleteNonJSON.ingredientSections.length,
     );
-    expect(result.ingredientSections[0].ingredients).toHaveLength(
+    expect(updatedRecipe.ingredientSections[0].ingredients).toHaveLength(
       fullTestRecipeDataCompleteNonJSON.ingredientSections[0].ingredients
         .length,
     );
-    result.ingredientSections[0].ingredients.forEach((item) => {
+    updatedRecipe.ingredientSections[0].ingredients.forEach((item) => {
       expect(item.measurement).toBeNull();
       expect(typeof item.quantity).toBe("string");
     });
-    for (const [sectionIndex, section] of result.stepSections.entries()) {
+    for (const [
+      sectionIndex,
+      section,
+    ] of updatedRecipe.stepSections.entries()) {
       section.steps.forEach((step, index) => {
         expect(typeof step).toBe("string");
         expect(step.trim()).toBe(step);
@@ -2272,28 +2278,28 @@ describe("validateAndUpdateRecipe", () => {
         );
       });
     }
-    expect(result.preptimeSeconds.toString()).toBe(
+    expect(updatedRecipe.preptimeSeconds.toString()).toBe(
       fullTestRecipeDataCompleteNonJSON.preptimeSeconds,
     );
-    expect(result.cooktimeSeconds.toString()).toBe(
+    expect(updatedRecipe.cooktimeSeconds.toString()).toBe(
       fullTestRecipeDataCompleteNonJSON.cooktimeSeconds,
     );
-    expect(result.servings.toString()).toBe(
+    expect(updatedRecipe.servings.toString()).toBe(
       fullTestRecipeDataCompleteNonJSON.servings,
     );
-    expect(result.image).toBe(fullTestRecipeDataCompleteNonJSON.image);
-    expect(result.notes).toBe(fullTestRecipeDataCompleteNonJSON.notes);
-    expect(result.linkedRecipes).toEqual(
+    expect(updatedRecipe.image).toBe(fullTestRecipeDataCompleteNonJSON.image);
+    expect(updatedRecipe.notes).toBe(fullTestRecipeDataCompleteNonJSON.notes);
+    expect(updatedRecipe.linkedRecipes).toEqual(
       expect.arrayContaining(fullTestRecipeDataCompleteNonJSON.linkedRecipes),
     );
-    expect(result.author.toString()).toBe(testUser._id.toString());
-    expect(result.source).toEqual(expect.any(Object));
-    expect(result.tags).toEqual(expect.any(Array));
-    expect(result.cuisines).toEqual(expect.any(Array));
-    expect(result.meals).toEqual(expect.any(Array));
-    expect(result.holidays).toEqual(expect.any(Array));
-    expect(result.seasons).toEqual(expect.any(Array));
-    expect(result.updatedAt).toBeInstanceOf(Date);
+    expect(updatedRecipe.author.toString()).toBe(testUser._id.toString());
+    expect(updatedRecipe.source).toEqual(expect.any(Object));
+    expect(updatedRecipe.tags).toEqual(expect.any(Array));
+    expect(updatedRecipe.cuisines).toEqual(expect.any(Array));
+    expect(updatedRecipe.meals).toEqual(expect.any(Array));
+    expect(updatedRecipe.holidays).toEqual(expect.any(Array));
+    expect(updatedRecipe.seasons).toEqual(expect.any(Array));
+    expect(updatedRecipe.updatedAt).toBeInstanceOf(Date);
   });
 
   test("should update the slug if the title is changed while other fields remain the same", async () => {
@@ -2311,6 +2317,16 @@ describe("validateAndUpdateRecipe", () => {
     });
 
     const updatedData = {
+      ...fullTestRecipeDataCompleteNonJSON,
+      title: "Existing Test Recipe",
+      description: existingRecipe.description,
+      steps: existingRecipe.steps,
+      preptimeSeconds: existingRecipe.preptimeSeconds,
+      cooktimeSeconds: existingRecipe.cooktimeSeconds,
+      servings: existingRecipe.servings,
+      image: existingRecipe.image,
+      notes: existingRecipe.notes,
+      linkedRecipes: existingRecipe.linkedRecipes,
       title: "Updated Test Recipe",
     };
 
@@ -2320,16 +2336,19 @@ describe("validateAndUpdateRecipe", () => {
       userId: testUser._id,
     });
 
-    expect(result.title).toBe("Updated Test Recipe");
-    expect(result.slug).toBe("updated-test-recipe");
-    expect(result.description).toBe(existingRecipe.description);
-    expect(result.steps).toEqual(existingRecipe.steps);
-    expect(result.preptimeSeconds).toBe(existingRecipe.preptimeSeconds);
-    expect(result.cooktimeSeconds).toBe(existingRecipe.cooktimeSeconds);
-    expect(result.servings).toBe(existingRecipe.servings);
-    expect(result.image).toBe(null);
-    expect(result.notes).toBe(existingRecipe.notes);
-    expect(result.linkedRecipes).toEqual(existingRecipe.linkedRecipes);
+    expect(result).toBe("updated-test-recipe");
+
+    const updatedRecipe = await Recipe.findById(existingRecipe._id);
+
+    expect(updatedRecipe.title).toBe("Updated Test Recipe");
+    expect(updatedRecipe.description).toBe(existingRecipe.description);
+    expect(updatedRecipe.steps).toEqual(existingRecipe.steps);
+    expect(updatedRecipe.preptimeSeconds).toBe(existingRecipe.preptimeSeconds);
+    expect(updatedRecipe.cooktimeSeconds).toBe(existingRecipe.cooktimeSeconds);
+    expect(updatedRecipe.servings).toBe(existingRecipe.servings);
+    expect(updatedRecipe.image).toBe(null);
+    expect(updatedRecipe.notes).toBe(existingRecipe.notes);
+    expect(updatedRecipe.linkedRecipes).toEqual(existingRecipe.linkedRecipes);
   });
 
   test("should not update the slug if the title is unchanged", async () => {
@@ -2347,6 +2366,8 @@ describe("validateAndUpdateRecipe", () => {
     });
 
     const updatedData = {
+      ...fullTestRecipeDataCompleteNonJSON,
+      title: existingRecipe.title,
       description: "Updated description",
     };
 
@@ -2356,8 +2377,7 @@ describe("validateAndUpdateRecipe", () => {
       userId: testUser._id,
     });
 
-    expect(result.title).toBe("Existing Test Recipe");
-    expect(result.slug).toBe("existing-test-recipe");
+    expect(result).toBe("existing-test-recipe");
   });
 
   test("should append a '-1' to a slug if another user already has a recipe with the same title", async () => {
@@ -2386,6 +2406,7 @@ describe("validateAndUpdateRecipe", () => {
     });
 
     const updatedData = {
+      ...fullTestRecipeDataCompleteNonJSON,
       title: "Existing Test Recipe",
     };
 
@@ -2395,8 +2416,7 @@ describe("validateAndUpdateRecipe", () => {
       userId: otherUser._id,
     });
 
-    expect(result.title).toBe("Existing Test Recipe");
-    expect(result.slug).toBe("existing-test-recipe-1");
+    expect(result).toBe("existing-test-recipe-1");
   });
 
   test("should update all ingredients when the ingredients are changed while other fields remain the same", async () => {
@@ -2414,6 +2434,16 @@ describe("validateAndUpdateRecipe", () => {
     });
 
     const updatedData = {
+      ...fullTestRecipeDataCompleteNonJSON,
+      title: "Existing Test Recipe",
+      description: existingRecipe.description,
+      steps: existingRecipe.steps,
+      preptimeSeconds: existingRecipe.preptimeSeconds,
+      cooktimeSeconds: existingRecipe.cooktimeSeconds,
+      servings: existingRecipe.servings,
+      image: existingRecipe.image,
+      notes: existingRecipe.notes,
+      linkedRecipes: existingRecipe.linkedRecipes,
       ingredientSections: [
         {
           sectionTitle: "Test Section",
@@ -2428,25 +2458,32 @@ describe("validateAndUpdateRecipe", () => {
       userId: testUser._id,
     });
 
+    expect(result).toBe(existingRecipe.slug);
+
     const newIngredient = await Ingredient.findOne({ title: "New Ingredient" });
 
-    expect(result.ingredientSections).toHaveLength(1);
-    expect(result.ingredientSections[0].sectionTitle).toBe("Test Section");
-    expect(result.ingredientSections[0].ingredients).toHaveLength(1);
+    const updatedRecipe = await Recipe.findById(existingRecipe._id);
+
+    expect(updatedRecipe.ingredientSections).toHaveLength(1);
+    expect(updatedRecipe.ingredientSections[0].sectionTitle).toBe(
+      "Test Section",
+    );
+    expect(updatedRecipe.ingredientSections[0].ingredients).toHaveLength(1);
     expect(
-      result.ingredientSections[0].ingredients[0].ingredient.toString(),
+      updatedRecipe.ingredientSections[0].ingredients[0].ingredient.toString(),
     ).toBe(newIngredient._id.toString());
-    expect(result.ingredientSections[0].ingredients[0].quantity).toBe("2");
-    expect(result.title).toBe(existingRecipe.title);
-    expect(result.slug).toBe(existingRecipe.slug);
-    expect(result.description).toBe(existingRecipe.description);
-    expect(result.steps).toEqual(existingRecipe.steps);
-    expect(result.preptimeSeconds).toBe(existingRecipe.preptimeSeconds);
-    expect(result.cooktimeSeconds).toBe(existingRecipe.cooktimeSeconds);
-    expect(result.servings).toBe(existingRecipe.servings);
-    expect(result.image).toBe(null);
-    expect(result.notes).toBe(existingRecipe.notes);
-    expect(result.linkedRecipes).toEqual(existingRecipe.linkedRecipes);
+    expect(updatedRecipe.ingredientSections[0].ingredients[0].quantity).toBe(
+      "2",
+    );
+    expect(updatedRecipe.title).toBe(existingRecipe.title);
+    expect(updatedRecipe.description).toBe(existingRecipe.description);
+    expect(updatedRecipe.steps).toEqual(existingRecipe.steps);
+    expect(updatedRecipe.preptimeSeconds).toBe(existingRecipe.preptimeSeconds);
+    expect(updatedRecipe.cooktimeSeconds).toBe(existingRecipe.cooktimeSeconds);
+    expect(updatedRecipe.servings).toBe(existingRecipe.servings);
+    expect(updatedRecipe.image).toBe(null);
+    expect(updatedRecipe.notes).toBe(existingRecipe.notes);
+    expect(updatedRecipe.linkedRecipes).toEqual(existingRecipe.linkedRecipes);
   });
 
   test("should update source when the source is changed while other fields remain the same", async () => {
@@ -2464,6 +2501,16 @@ describe("validateAndUpdateRecipe", () => {
     });
 
     const updatedData = {
+      ...fullTestRecipeDataCompleteNonJSON,
+      title: "Existing Test Recipe",
+      description: existingRecipe.description,
+      steps: existingRecipe.steps,
+      preptimeSeconds: existingRecipe.preptimeSeconds,
+      cooktimeSeconds: existingRecipe.cooktimeSeconds,
+      servings: existingRecipe.servings,
+      image: existingRecipe.image,
+      notes: existingRecipe.notes,
+      linkedRecipes: existingRecipe.linkedRecipes,
       source: {
         url: "https://www.example.com",
         name: "Example source name",
@@ -2477,21 +2524,24 @@ describe("validateAndUpdateRecipe", () => {
       userId: testUser._id,
     });
 
-    expect(result.source.url).toBe("https://www.example.com");
-    expect(result.source.name).toBe("Example source name");
-    expect(result.source.note).toBe("Example source note");
-    expect(result.title).toBe(existingRecipe.title);
-    expect(result.slug).toBe(existingRecipe.slug);
-    expect(result.description).toBe(existingRecipe.description);
-    expect(result.stepSections[0].steps).toEqual(
+    expect(result).toBe(existingRecipe.slug);
+
+    const updatedRecipe = await Recipe.findById(existingRecipe._id);
+
+    expect(updatedRecipe.source.url).toBe("https://www.example.com");
+    expect(updatedRecipe.source.name).toBe("Example source name");
+    expect(updatedRecipe.source.note).toBe("Example source note");
+    expect(updatedRecipe.title).toBe(existingRecipe.title);
+    expect(updatedRecipe.description).toBe(existingRecipe.description);
+    expect(updatedRecipe.stepSections[0].steps).toEqual(
       existingRecipe.stepSections[0].steps,
     );
-    expect(result.preptimeSeconds).toBe(existingRecipe.preptimeSeconds);
-    expect(result.cooktimeSeconds).toBe(existingRecipe.cooktimeSeconds);
-    expect(result.servings).toBe(existingRecipe.servings);
-    expect(result.image).toBe(null);
-    expect(result.notes).toBe(existingRecipe.notes);
-    expect(result.linkedRecipes).toEqual(existingRecipe.linkedRecipes);
+    expect(updatedRecipe.preptimeSeconds).toBe(existingRecipe.preptimeSeconds);
+    expect(updatedRecipe.cooktimeSeconds).toBe(existingRecipe.cooktimeSeconds);
+    expect(updatedRecipe.servings).toBe(existingRecipe.servings);
+    expect(updatedRecipe.image).toBe(null);
+    expect(updatedRecipe.notes).toBe(existingRecipe.notes);
+    expect(updatedRecipe.linkedRecipes).toEqual(existingRecipe.linkedRecipes);
   });
 
   test("should update all tags when the tags are changed while other fields remain the same", async () => {
@@ -2511,6 +2561,16 @@ describe("validateAndUpdateRecipe", () => {
     });
 
     const updatedData = {
+      ...fullTestRecipeDataCompleteNonJSON,
+      title: "Existing Test Recipe",
+      description: existingRecipe.description,
+      steps: existingRecipe.steps,
+      preptimeSeconds: existingRecipe.preptimeSeconds,
+      cooktimeSeconds: existingRecipe.cooktimeSeconds,
+      servings: existingRecipe.servings,
+      image: existingRecipe.image,
+      notes: existingRecipe.notes,
+      linkedRecipes: existingRecipe.linkedRecipes,
       tags: ["Tag 2"],
     };
 
@@ -2520,20 +2580,23 @@ describe("validateAndUpdateRecipe", () => {
       userId: testUser._id,
     });
 
+    expect(result).toBe(existingRecipe.slug);
+
     const tag2 = await Tag.findOne({ title: "Tag 2" });
 
-    expect(result.tags).toHaveLength(1);
-    expect(result.tags[0].toString()).toBe(tag2._id.toString());
-    expect(result.title).toBe(existingRecipe.title);
-    expect(result.slug).toBe(existingRecipe.slug);
-    expect(result.description).toBe(existingRecipe.description);
-    expect(result.steps).toEqual(existingRecipe.steps);
-    expect(result.preptimeSeconds).toBe(existingRecipe.preptimeSeconds);
-    expect(result.cooktimeSeconds).toBe(existingRecipe.cooktimeSeconds);
-    expect(result.servings).toBe(existingRecipe.servings);
-    expect(result.image).toBe(null);
-    expect(result.notes).toBe(existingRecipe.notes);
-    expect(result.linkedRecipes).toEqual(existingRecipe.linkedRecipes);
+    const updatedRecipe = await Recipe.findById(existingRecipe._id);
+
+    expect(updatedRecipe.tags).toHaveLength(1);
+    expect(updatedRecipe.tags[0].toString()).toBe(tag2._id.toString());
+    expect(updatedRecipe.title).toBe(existingRecipe.title);
+    expect(updatedRecipe.description).toBe(existingRecipe.description);
+    expect(updatedRecipe.steps).toEqual(existingRecipe.steps);
+    expect(updatedRecipe.preptimeSeconds).toBe(existingRecipe.preptimeSeconds);
+    expect(updatedRecipe.cooktimeSeconds).toBe(existingRecipe.cooktimeSeconds);
+    expect(updatedRecipe.servings).toBe(existingRecipe.servings);
+    expect(updatedRecipe.image).toBe(null);
+    expect(updatedRecipe.notes).toBe(existingRecipe.notes);
+    expect(updatedRecipe.linkedRecipes).toEqual(existingRecipe.linkedRecipes);
   });
 
   test("should not update the tags if the tags are unchanged", async () => {
@@ -2553,17 +2616,20 @@ describe("validateAndUpdateRecipe", () => {
     });
 
     const updatedData = {
-      description: "Updated description",
+      ...fullTestRecipeDataCompleteNonJSON,
+      tags: [tag1.title],
     };
 
-    const result = await validateAndUpdateRecipe({
+    await validateAndUpdateRecipe({
       updatedRecipeData: updatedData,
       oldRecipe: existingRecipe,
       userId: testUser._id,
     });
 
-    expect(result.tags).toHaveLength(1);
-    expect(result.tags[0].toString()).toBe(tag1._id.toString());
+    const updatedRecipe = await Recipe.findById(existingRecipe._id);
+
+    expect(updatedRecipe.tags).toHaveLength(1);
+    expect(updatedRecipe.tags[0].toString()).toBe(tag1._id.toString());
   });
 
   test("should update the image when a new image is uploaded", async () => {
@@ -2595,7 +2661,7 @@ describe("validateAndUpdateRecipe", () => {
       ...fullTestRecipeDataCompleteNonJSON,
     };
 
-    const result = await validateAndUpdateRecipe({
+    await validateAndUpdateRecipe({
       updatedRecipeData: updatedData,
       oldRecipe: existingRecipe,
       imagePath: "tmp/test-image2.jpg",
@@ -2607,10 +2673,12 @@ describe("validateAndUpdateRecipe", () => {
     expect(mockDeletePhoto).toHaveBeenCalledTimes(1);
     expect(mockDeletePhoto).toHaveBeenCalledWith("test-image");
 
-    expect(result.get("image").imageURL).toBe(
+    const updatedRecipe = await Recipe.findById(existingRecipe._id);
+
+    expect(updatedRecipe.image.imageURL).toBe(
       "https://res.cloudinary.com/test/image/upload/v1234567891/test-image2.jpg",
     );
-    expect(result.get("image").publicId).toBe("test-image2");
+    expect(updatedRecipe.image.publicId).toBe("test-image2");
   });
 
   test("should default updated recipe image to not approved", async () => {
@@ -2642,14 +2710,16 @@ describe("validateAndUpdateRecipe", () => {
       ...fullTestRecipeDataCompleteNonJSON,
     };
 
-    const result = await validateAndUpdateRecipe({
+    await validateAndUpdateRecipe({
       updatedRecipeData: updatedData,
       oldRecipe: existingRecipe,
       imagePath: "tmp/test-image2.jpg",
       userId: testUser._id,
     });
 
-    expect(result.get("image").isApproved).toBe(false);
+    const updatedRecipe = await Recipe.findById(existingRecipe._id);
+
+    expect(updatedRecipe.image.isApproved).toBe(false);
   });
 
   test("should remove the existing image when no new image is uploaded", async () => {
@@ -2675,7 +2745,7 @@ describe("validateAndUpdateRecipe", () => {
       ...fullTestRecipeDataCompleteNonJSON,
     };
 
-    const result = await validateAndUpdateRecipe({
+    await validateAndUpdateRecipe({
       updatedRecipeData: updatedData,
       oldRecipe: existingRecipe,
       removeImage: true,
@@ -2686,7 +2756,9 @@ describe("validateAndUpdateRecipe", () => {
     expect(mockDeletePhoto).toHaveBeenCalledTimes(1);
     expect(mockDeletePhoto).toHaveBeenCalledWith("test-image");
 
-    expect(result.get("image")).toBe(null);
+    const updatedRecipe = await Recipe.findById(existingRecipe._id);
+
+    expect(updatedRecipe.image).toBe(null);
   });
 
   test("should not delete the previous image when there was no original image and no new image is uploaded", async () => {
@@ -2707,7 +2779,7 @@ describe("validateAndUpdateRecipe", () => {
       ...fullTestRecipeDataCompleteNonJSON,
     };
 
-    const result = await validateAndUpdateRecipe({
+    await validateAndUpdateRecipe({
       updatedRecipeData: updatedData,
       oldRecipe: existingRecipe,
       userId: testUser._id,
@@ -2715,7 +2787,10 @@ describe("validateAndUpdateRecipe", () => {
 
     expect(mockUploadPhoto).not.toHaveBeenCalled();
     expect(mockDeletePhoto).not.toHaveBeenCalled();
-    expect(result.get("image")).toBe(null);
+
+    const updatedRecipe = await Recipe.findById(existingRecipe._id);
+
+    expect(updatedRecipe.image).toBe(null);
   });
 
   test("should delete the uploaded image from cloudinary and keep the original image if saving the updated recipe fails", async () => {
@@ -2848,7 +2923,7 @@ describe("validateAndUpdateRecipe", () => {
       ...fullTestRecipeDataCompleteNonJSON,
     };
 
-    const updatedRecipe = await validateAndUpdateRecipe({
+    await validateAndUpdateRecipe({
       updatedRecipeData: updatedData,
       oldRecipe: existingRecipe,
       imagePath: "tmp/test-image2.jpg",
@@ -2860,6 +2935,8 @@ describe("validateAndUpdateRecipe", () => {
     expect(mockUploadPhoto).toHaveBeenCalledWith("tmp/test-image2.jpg");
     expect(mockDeletePhoto).toHaveBeenCalledTimes(1);
     expect(mockDeletePhoto).toHaveBeenCalledWith("test-image");
+
+    const updatedRecipe = await Recipe.findById(existingRecipe._id);
 
     expect(updatedRecipe.image.imageURL).toBe(
       "https://res.cloudinary.com/test/image/upload/v1234567891/test-image2.jpg",

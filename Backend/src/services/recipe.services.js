@@ -963,7 +963,7 @@ export async function validateAndUpdateRecipe({
   removeImage,
   userId,
 }) {
-  let newSlug = null;
+  let newSlug = oldRecipe.slug;
   let imageURL = null;
   let publicId = null;
 
@@ -974,7 +974,7 @@ export async function validateAndUpdateRecipe({
     throw err;
   }
 
-  // Confirm title uniqueness if it is being updated
+  // Generate a new slug and confirm title uniqueness if the title changed
   if (
     updatedRecipeData.title !== undefined &&
     updatedRecipeData.title !== oldRecipe.title
@@ -984,6 +984,7 @@ export async function validateAndUpdateRecipe({
       title: updatedRecipeData.title,
       author: userId,
       isDeleted: false,
+      _id: { $ne: oldRecipe._id },
     });
     if (existingRecipe) {
       const err = new Error("You already have a recipe with this title");
@@ -996,99 +997,83 @@ export async function validateAndUpdateRecipe({
   const ingredientSectionIds = [];
 
   // Get all new measurements to prepare for saving ingredients
-  if (updatedRecipeData.ingredientSections !== undefined) {
-    const measurementNames = updatedRecipeData.ingredientSections.flatMap(
-      (section) =>
-        section.ingredients
-          .map((item) => item.measurement?.trim().toLowerCase())
-          .filter((item) => item),
-    );
+  const measurementNames = updatedRecipeData.ingredientSections.flatMap(
+    (section) =>
+      section.ingredients
+        .map((item) => item.measurement?.trim().toLowerCase())
+        .filter((item) => item),
+  );
 
-    // Save all new measurements to prepare for saving ingredients
-    const measurementDocs = await Measurement.find({
-      title: { $in: measurementNames },
+  // Save all new measurements to prepare for saving ingredients
+  const measurementDocs = await Measurement.find({
+    title: { $in: measurementNames },
+  });
+
+  const measurementMap = new Map(
+    measurementDocs.map((measurement) => [measurement.title, measurement._id]),
+  );
+
+  for (const section of updatedRecipeData.ingredientSections) {
+    const ingredientIds = await saveNewCollection({
+      newItems: section.ingredients,
+      collectionModel: Ingredient,
+      getName: (item) => item.ingredient,
+      mapResults: (item, ingredientId) => ({
+        quantity: item.quantity || null,
+        // measurement: item.measurement || null,
+        measurement: item.measurement
+          ? measurementMap.get(item.measurement.trim().toLowerCase())
+          : null,
+        ingredient: ingredientId,
+        additionalInfo: item.additionalInfo || "",
+      }),
     });
-
-    const measurementMap = new Map(
-      measurementDocs.map((measurement) => [
-        measurement.title,
-        measurement._id,
-      ]),
-    );
-
-    for (const section of updatedRecipeData.ingredientSections) {
-      const ingredientIds = await saveNewCollection({
-        newItems: section.ingredients,
-        collectionModel: Ingredient,
-        getName: (item) => item.ingredient,
-        mapResults: (item, ingredientId) => ({
-          quantity: item.quantity || null,
-          // measurement: item.measurement || null,
-          measurement: item.measurement
-            ? measurementMap.get(item.measurement.trim().toLowerCase())
-            : null,
-          ingredient: ingredientId,
-          additionalInfo: item.additionalInfo || "",
-        }),
-      });
-      ingredientSectionIds.push({
-        sectionTitle: section.sectionTitle,
-        ingredients: ingredientIds,
-      });
-    }
+    ingredientSectionIds.push({
+      sectionTitle: section.sectionTitle,
+      ingredients: ingredientIds,
+    });
   }
 
   // Save all new tags, cuisines, meals, holidays, and seasons if they are being updated
-  const tagIds =
-    updatedRecipeData.tags !== undefined
-      ? await saveNewCollection({
-          newItems: updatedRecipeData.tags,
-          collectionModel: Tag,
-          getName: (item) => item,
-        })
-      : oldRecipe.tags;
+  const tagIds = await saveNewCollection({
+    newItems: updatedRecipeData.tags,
+    collectionModel: Tag,
+    getName: (item) => item,
+  });
 
-  const cuisineIds =
-    updatedRecipeData.cuisines !== undefined
-      ? await saveNewCollection({
-          newItems: updatedRecipeData.cuisines,
-          collectionModel: Cuisine,
-          getName: (item) => item,
-        })
-      : oldRecipe.cuisines;
+  const cuisineIds = await saveNewCollection({
+    newItems: updatedRecipeData.cuisines,
+    collectionModel: Cuisine,
+    getName: (item) => item,
+  });
 
-  const mealIds =
-    updatedRecipeData.meals !== undefined
-      ? await saveNewCollection({
-          newItems: updatedRecipeData.meals,
-          collectionModel: Meal,
-          getName: (item) => item,
-        })
-      : oldRecipe.meals;
+  const mealIds = await saveNewCollection({
+    newItems: updatedRecipeData.meals,
+    collectionModel: Meal,
+    getName: (item) => item,
+  });
 
-  const holidayIds =
-    updatedRecipeData.holidays !== undefined
-      ? await saveNewCollection({
-          newItems: updatedRecipeData.holidays,
-          collectionModel: Holiday,
-          getName: (item) => item,
-        })
-      : oldRecipe.holidays;
+  const holidayIds = await saveNewCollection({
+    newItems: updatedRecipeData.holidays,
+    collectionModel: Holiday,
+    getName: (item) => item,
+  });
 
-  const seasonIds =
-    updatedRecipeData.seasons !== undefined
-      ? await saveNewCollection({
-          newItems: updatedRecipeData.seasons,
-          collectionModel: Season,
-          getName: (item) => item,
-        })
-      : oldRecipe.seasons;
+  const seasonIds = await saveNewCollection({
+    newItems: updatedRecipeData.seasons,
+    collectionModel: Season,
+    getName: (item) => item,
+  });
 
   if (imagePath) {
     const uploadedImage = await uploadPhoto(imagePath);
 
-    imageURL = uploadedImage?.imageURL ?? null;
-    publicId = uploadedImage?.publicId ?? null;
+    if (!uploadedImage?.imageURL || !uploadedImage?.publicId) {
+      throw new Error("Image upload failed");
+    }
+
+    imageURL = uploadedImage.imageURL;
+    publicId = uploadedImage.publicId;
   }
 
   // Ensure the most up to date image is kept
@@ -1109,57 +1094,24 @@ export async function validateAndUpdateRecipe({
     recipe = await Recipe.findByIdAndUpdate(
       oldRecipe._id,
       {
-        title:
-          updatedRecipeData.title !== undefined
-            ? updatedRecipeData.title
-            : oldRecipe.title,
-        slug: newSlug ? newSlug : oldRecipe.slug,
-        description:
-          updatedRecipeData.description !== undefined
-            ? updatedRecipeData.description
-            : oldRecipe.description,
-        ingredientSections:
-          updatedRecipeData.ingredientSections !== undefined
-            ? ingredientSectionIds
-            : oldRecipe.ingredientSections,
-        stepSections:
-          updatedRecipeData.stepSections !== undefined
-            ? updatedRecipeData.stepSections
-            : oldRecipe.stepSections,
-        preptimeSeconds:
-          updatedRecipeData.preptimeSeconds !== undefined
-            ? Number(updatedRecipeData.preptimeSeconds)
-            : oldRecipe.preptimeSeconds,
-        cooktimeSeconds:
-          updatedRecipeData.cooktimeSeconds !== undefined
-            ? Number(updatedRecipeData.cooktimeSeconds)
-            : oldRecipe.cooktimeSeconds,
-        servings:
-          updatedRecipeData.servings !== undefined
-            ? Number(updatedRecipeData.servings)
-            : oldRecipe.servings,
+        title: updatedRecipeData.title,
+        slug: newSlug,
+        description: updatedRecipeData.description,
+        ingredientSections: ingredientSectionIds,
+        stepSections: updatedRecipeData.stepSections,
+        preptimeSeconds: Number(updatedRecipeData.preptimeSeconds),
+        cooktimeSeconds: Number(updatedRecipeData.cooktimeSeconds),
+        servings: Number(updatedRecipeData.servings),
         image: image,
-        notes:
-          updatedRecipeData.notes !== undefined
-            ? updatedRecipeData.notes
-            : oldRecipe.notes,
-        linkedRecipes:
-          updatedRecipeData.linkedRecipes !== undefined
-            ? updatedRecipeData.linkedRecipes
-            : oldRecipe.linkedRecipes,
-        source:
-          updatedRecipeData.source !== undefined
-            ? updatedRecipeData.source
-            : oldRecipe.source,
+        notes: updatedRecipeData.notes,
+        linkedRecipes: updatedRecipeData.linkedRecipes,
+        source: updatedRecipeData.source,
         tags: tagIds,
         cuisines: cuisineIds,
         meals: mealIds,
         holidays: holidayIds,
         seasons: seasonIds,
-        isPublished:
-          updatedRecipeData.isPublished !== undefined
-            ? updatedRecipeData.isPublished
-            : oldRecipe.isPublished,
+        isPublished: updatedRecipeData.isPublished,
       },
       { new: true, runValidators: true },
     );
@@ -1177,15 +1129,15 @@ export async function validateAndUpdateRecipe({
   }
 
   // Delete the old recipe image if it exists
-  if (removeImage && oldRecipe.image?.publicId) {
+  if (oldRecipe.image?.publicId && (imagePath || removeImage)) {
     try {
-      await deletePhoto(oldRecipe.image?.publicId);
+      await deletePhoto(oldRecipe.image.publicId);
     } catch (deleteError) {
       console.error("Failed to delete old recipe image:", deleteError);
     }
   }
 
-  return recipe;
+  return recipe.slug;
 }
 
 // Publish the recipe if it is not already

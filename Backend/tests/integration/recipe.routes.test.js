@@ -2659,67 +2659,7 @@ describe("PUT /api/v1/recipes/:recipeSlug", () => {
 
     expect(response.status).toBe(200);
     expect(response.body.success).toBe(true);
-    expect(response.body.recipe).toBeDefined();
-    expect(response.body.recipe._id).toBe(testRecipe._id.toString());
-    expect(response.body.recipe.title).toBe(updatedRecipeData.title);
-    expect(response.body.recipe.slug).toBe("updated-test-recipe");
-    expect(response.body.recipe.description).toBe(
-      updatedRecipeData.description,
-    );
-    expect(response.body.recipe.image).toBe(updatedRecipeData.image);
-    expect(response.body.recipe.preptimeSeconds).toBe(
-      Number(updatedRecipeData.preptimeSeconds),
-    );
-    expect(response.body.recipe.cooktimeSeconds).toBe(
-      Number(updatedRecipeData.cooktimeSeconds),
-    );
-    expect(response.body.recipe.servings).toBe(
-      Number(updatedRecipeData.servings),
-    );
-    expect(response.body.recipe.ingredientSections).toBeDefined();
-    expect(Array.isArray(response.body.recipe.ingredientSections)).toBe(true);
-    for (const ingredientSection of response.body.recipe.ingredientSections) {
-      expect(ingredientSection.sectionTitle).toBeDefined();
-      expect(Array.isArray(ingredientSection.ingredients)).toBe(true);
-      for (const ingredient of ingredientSection.ingredients) {
-        expect(ingredient.ingredient.title).toBeDefined();
-        expect(ingredient.measurement.title).toBeDefined();
-      }
-    }
-    expect(response.body.recipe.notes).toBe(updatedRecipeData.notes);
-    expect(response.body.recipe.author.displayName).toBe(testUser1.displayName);
-    expect(response.body.recipe.author.profileImage).toBe(
-      testUser1.profileImage,
-    );
-    expect(response.body.recipe.source).toBeDefined();
-    expect(response.body.recipe.source.name).toBe("Updated Test Source");
-    expect(response.body.recipe.source.note).toBe(
-      "This is an updated test source note",
-    );
-    expect(response.body.recipe.tags).toBeDefined();
-    expect(Array.isArray(response.body.recipe.tags)).toBe(true);
-    expect(response.body.recipe.tags.length).toBe(2);
-    expect(response.body.recipe.tags[0].title).toBe("updatedtag1");
-    expect(response.body.recipe.tags[1].title).toBe("updatedtag2");
-    expect(response.body.recipe.meals).toBeDefined();
-    expect(Array.isArray(response.body.recipe.meals)).toBe(true);
-    expect(response.body.recipe.meals.length).toBe(2);
-    expect(response.body.recipe.meals[0].title).toBe("updatedmeal1");
-    expect(response.body.recipe.meals[1].title).toBe("updatedmeal2");
-    expect(response.body.recipe.cuisines).toBeDefined();
-    expect(Array.isArray(response.body.recipe.cuisines)).toBe(true);
-    expect(response.body.recipe.cuisines.length).toBe(2);
-    expect(response.body.recipe.cuisines[0].title).toBe("updatedcuisine1");
-    expect(response.body.recipe.cuisines[1].title).toBe("updatedcuisine2");
-    expect(response.body.recipe.seasons).toBeDefined();
-    expect(Array.isArray(response.body.recipe.seasons)).toBe(true);
-    expect(response.body.recipe.seasons.length).toBe(2);
-    expect(response.body.recipe.seasons[0].title).toBe("updatedseason1");
-    expect(response.body.recipe.seasons[1].title).toBe("updatedseason2");
-    expect(response.body.recipe.holidays).toBeDefined();
-    expect(Array.isArray(response.body.recipe.holidays)).toBe(true);
-    expect(response.body.recipe.holidays.length).toBe(1);
-    expect(response.body.recipe.holidays[0].title).toBe("updatedholiday1");
+    expect(response.body.recipeSlug).toBe("updated-test-recipe");
   });
 
   it("should not return an image on a newly updated recipe as the image has not been approved yet", async () => {
@@ -2783,7 +2723,10 @@ describe("PUT /api/v1/recipes/:recipeSlug", () => {
 
     expect(response.status).toBe(200);
     expect(response.body.success).toBe(true);
-    expect(response.body.recipe.image).toBeNull();
+
+    const updatedRecipe = await Recipe.findById(existingRecipe._id);
+
+    expect(updatedRecipe.image.isApproved).toBe(false);
 
     expect(mockUploadPhoto).toHaveBeenCalledTimes(1);
     expect(mockUploadPhoto).toHaveBeenCalledWith(expect.any(String));
@@ -3008,7 +2951,9 @@ describe("PUT /api/v1/recipes/:recipeSlug", () => {
     expect(mockDeletePhoto).toHaveBeenCalledTimes(1);
     expect(mockDeletePhoto).toHaveBeenCalledWith("test-image");
 
-    expect(response.body.recipe.image).toBe(null);
+    const updatedRecipe = await Recipe.findById(existingRecipe._id);
+
+    expect(updatedRecipe.image).toBe(null);
   });
 
   it("should not delete the recipe's old image or upload a new one if neither the old recipe nor the updated recipe have an image", async () => {
@@ -3060,7 +3005,9 @@ describe("PUT /api/v1/recipes/:recipeSlug", () => {
     expect(mockUploadPhoto).not.toHaveBeenCalled();
     expect(mockDeletePhoto).not.toHaveBeenCalled();
 
-    expect(response.body.recipe.image).toBe(null);
+    const updatedRecipe = await Recipe.findById(existingRecipe._id);
+
+    expect(updatedRecipe.image).toBe(null);
   });
 
   it("should return an error when updating a recipe with invalid data", async () => {
