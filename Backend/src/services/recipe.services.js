@@ -938,7 +938,7 @@ export async function validateAndSaveNewRecipe({
     // Save the newly created recipe
     await recipe.save();
 
-    return recipe;
+    return recipe.slug;
   } catch (error) {
     // If the recipe save fails and an image was uploaded, delete the uploaded image to avoid orphaned images in cloudinary
     if (uploadedImage?.publicId) {

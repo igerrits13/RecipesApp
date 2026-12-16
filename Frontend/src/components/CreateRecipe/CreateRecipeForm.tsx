@@ -118,9 +118,9 @@ export default function CreateRecipeForm() {
         formData.append("seasons", JSON.stringify(data.seasons));
       }
 
-      await createRecipe(formData);
+      const newSlug = await createRecipe(formData);
 
-      navigate("/");
+      navigate(`/recipe/${newSlug}`);
     } catch {
       // Error is handled in the recipe store and displayed to the user
     }

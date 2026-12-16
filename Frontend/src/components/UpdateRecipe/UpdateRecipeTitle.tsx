@@ -20,7 +20,9 @@ export default function UpdateRecipeTitle({ width }: UpdateRecipeTitleProps) {
   } = useFormContext<RecipeFormData>();
 
   // State to track if the recipe will have a source and if the recipe should be public
-  const [hasSource, setHasSource] = useState(register("source") !== null);
+  const [hasSource, setHasSource] = useState(
+    getValues("source.name") != undefined,
+  );
   const isPublished = watch("isPublished");
 
   // Function to handle updating the publish status of a recipe

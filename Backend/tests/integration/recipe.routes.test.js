@@ -617,169 +617,55 @@ describe("POST /api/v1/recipes", () => {
 
     expect(response.status).toBe(201);
     expect(response.body.success).toBe(true);
-    expect(response.body.recipe).toBeDefined();
-    expect(response.body.recipe).toHaveProperty("_id");
-    expect(response.body.recipe.title).toBe(newRecipeData.title);
-    expect(response.body.recipe.slug).toBe("new-test-recipe");
-    expect(response.body.recipe.description).toBe(newRecipeData.description);
-    expect(response.body.recipe.image).toBe(newRecipeData.image);
-    expect(response.body.recipe.preptimeSeconds).toBe(
-      Number(newRecipeData.preptimeSeconds),
-    );
-    expect(response.body.recipe.cooktimeSeconds).toBe(
-      Number(newRecipeData.cooktimeSeconds),
-    );
-    expect(response.body.recipe.servings).toBe(Number(newRecipeData.servings));
-    expect(response.body.recipe.ingredientSections).toBeDefined();
-    expect(Array.isArray(response.body.recipe.ingredientSections)).toBe(true);
-    for (const ingredientSection of response.body.recipe.ingredientSections) {
-      expect(ingredientSection.sectionTitle).toBeDefined();
-      expect(Array.isArray(ingredientSection.ingredients)).toBe(true);
-      for (const ingredient of ingredientSection.ingredients) {
-        expect(ingredient.ingredient.title).toBeDefined();
-        expect(ingredient.measurement.title).toBeDefined();
-      }
-    }
-    expect(response.body.recipe.ingredientSections.length).toBe(1);
-    expect(
-      response.body.recipe.ingredientSections[0].ingredients[0].ingredient._id,
-    ).toBe(testIngredient._id.toString());
-    expect(
-      response.body.recipe.ingredientSections[0].ingredients[0].quantity,
-    ).toBe("2");
-    expect(
-      response.body.recipe.ingredientSections[0].ingredients[0].measurement
-        .title,
-    ).toBe("tablespoon");
-    for (const stepSection of response.body.recipe.stepSections) {
-      expect(stepSection.sectionTitle).toBeDefined();
-      expect(Array.isArray(stepSection.steps)).toBe(true);
-      for (const step of stepSection.steps) {
-        expect(typeof step).toBe("string");
-      }
-    }
-    expect(response.body.recipe.notes).toBe(newRecipeData.notes);
-    expect(response.body.recipe.author.displayName).toBe(testUser1.displayName);
-    expect(response.body.recipe.author.profileImage).toBe(
-      testUser1.profileImage,
-    );
-    expect(response.body.recipe.source).toBeDefined();
-    expect(response.body.recipe.source.name).toBe("Test Source");
-    expect(response.body.recipe.source.note).toBe("Test source note");
-    expect(response.body.recipe.tags).toBeDefined();
-    expect(Array.isArray(response.body.recipe.tags)).toBe(true);
-    expect(response.body.recipe.tags.length).toBe(2);
-    expect(response.body.recipe.tags[0].title).toBe("tag1");
-    expect(response.body.recipe.tags[1].title).toBe("tag2");
-    expect(response.body.recipe.meals).toBeDefined();
-    expect(Array.isArray(response.body.recipe.meals)).toBe(true);
-    expect(response.body.recipe.meals.length).toBe(2);
-    expect(response.body.recipe.meals[0].title).toBe("meal1");
-    expect(response.body.recipe.meals[1].title).toBe("meal2");
-    expect(response.body.recipe.cuisines).toBeDefined();
-    expect(Array.isArray(response.body.recipe.cuisines)).toBe(true);
-    expect(response.body.recipe.cuisines.length).toBe(2);
-    expect(response.body.recipe.cuisines[0].title).toBe("cuisine1");
-    expect(response.body.recipe.cuisines[1].title).toBe("cuisine2");
-    expect(response.body.recipe.seasons).toBeDefined();
-    expect(Array.isArray(response.body.recipe.seasons)).toBe(true);
-    expect(response.body.recipe.seasons.length).toBe(2);
-    expect(response.body.recipe.seasons[0].title).toBe("season1");
-    expect(response.body.recipe.seasons[1].title).toBe("season2");
-    expect(response.body.recipe.holidays).toBeDefined();
-    expect(Array.isArray(response.body.recipe.holidays)).toBe(true);
-    expect(response.body.recipe.holidays.length).toBe(1);
-    expect(response.body.recipe.holidays[0].title).toBe("holiday1");
-    expect(response.body.recipe.linkedRecipes).toBeDefined();
-    expect(Array.isArray(response.body.recipe.linkedRecipes)).toBe(true);
-    expect(response.body.recipe.linkedRecipes.length).toBe(1);
-    expect(response.body.recipe.linkedRecipes[0].recipeId._id).toBe(
-      String(testRecipe._id),
-    );
-    expect(response.body.recipe.linkedRecipes[0].role).toBe("component");
-    expect(response.body.recipe.linkedRecipes[0].recipeId.title).toBe(
-      testRecipe.title,
-    );
-    expect(response.body.recipe.linkedRecipes[0].recipeId.slug).toBe(
-      testRecipe.slug,
-    );
-    expect(response.body.recipe.linkedRecipes[0].recipeId.description).toBe(
-      testRecipe.description,
-    );
-    expect(response.body.recipe.linkedRecipes[0].recipeId.image).toBe(
-      testRecipe.image,
-    );
-    expect(response.body.recipe.linkedRecipes[0].recipeId.preptimeSeconds).toBe(
-      testRecipe.preptimeSeconds,
-    );
-    expect(response.body.recipe.linkedRecipes[0].recipeId.cooktimeSeconds).toBe(
-      testRecipe.cooktimeSeconds,
-    );
-    expect(response.body.recipe.linkedRecipes[0].recipeId.aggregateRating).toBe(
-      testRecipe.aggregateRating,
-    );
-    expect(response.body.recipe.linkedRecipes[0].recipeId.ratingCount).toBe(
-      testRecipe.ratingCount,
-    );
-    expect(
-      response.body.recipe.linkedRecipes[0].recipeId.author.displayName,
-    ).toBe(testUser1.displayName);
-  });
 
-  it("should not return an image on a new recipe as the image has not been approved yet", async () => {
-    const newRecipeData = {
-      title: "New Test Recipe",
-      description: "This is a new test recipe",
-      preptimeSeconds: "300",
-      cooktimeSeconds: "600",
-      servings: "4",
-      ingredientSections: JSON.stringify([
-        {
-          sectionTitle: "Test Section",
-          ingredients: [
-            {
-              ingredient: testIngredient.title,
-              quantity: "2",
-              measurement: "tablespoon",
-            },
-          ],
-        },
-      ]),
-      stepSections: JSON.stringify([
-        {
-          sectionTitle: "Test Steps",
-          steps: ["Step 1", "Step 2"],
-        },
-      ]),
-      source: JSON.stringify({
-        name: "Test Source",
-        note: "Test source note",
-      }),
-      tags: JSON.stringify(["tag1", "tag2"]),
-      meals: JSON.stringify(["meal1", "meal2"]),
-      cuisines: JSON.stringify(["cuisine1", "cuisine2"]),
-      seasons: JSON.stringify(["season1", "season2"]),
-      holidays: JSON.stringify(["holiday1"]),
-      notes: "These are test notes.",
-      linkedRecipes: JSON.stringify([]),
-      isApproved: true,
-    };
-
-    mockUploadPhoto.mockResolvedValue({
-      imageURL:
-        "https://res.cloudinary.com/test/image/upload/v1234567891/new-image.jpg",
-      publicId: "new-image",
+    const updatedRecipe = await Recipe.findOne({
+      slug: response.body.recipeSlug,
     });
 
-    const response = await loginAgent1
-      .post("/api/v1/recipes")
-      .field(newRecipeData)
-      .attach("image", img1Path);
-
-    expect(response.status).toBe(201);
-    expect(response.body.success).toBe(true);
-    expect(response.body.recipe).toBeDefined();
-    expect(response.body.recipe.image).toBeNull();
+    expect(updatedRecipe).toBeDefined();
+    expect(updatedRecipe).toHaveProperty("_id");
+    expect(updatedRecipe.title).toBe(newRecipeData.title);
+    expect(updatedRecipe.slug).toBe("new-test-recipe");
+    expect(updatedRecipe.description).toBe(newRecipeData.description);
+    expect(updatedRecipe.image).toBe(newRecipeData.image);
+    expect(updatedRecipe.preptimeSeconds).toBe(
+      Number(newRecipeData.preptimeSeconds),
+    );
+    expect(updatedRecipe.cooktimeSeconds).toBe(
+      Number(newRecipeData.cooktimeSeconds),
+    );
+    expect(updatedRecipe.servings).toBe(Number(newRecipeData.servings));
+    expect(updatedRecipe.ingredientSections).toBeDefined();
+    expect(Array.isArray(updatedRecipe.ingredientSections)).toBe(true);
+    for (const ingredientSection of updatedRecipe.ingredientSections) {
+      expect(ingredientSection.sectionTitle).toBeDefined();
+      expect(Array.isArray(ingredientSection.ingredients)).toBe(true);
+    }
+    expect(updatedRecipe.ingredientSections.length).toBe(1);
+    for (const stepSection of updatedRecipe.stepSections) {
+      expect(stepSection.sectionTitle).toBeDefined();
+      expect(Array.isArray(stepSection.steps)).toBe(true);
+    }
+    expect(updatedRecipe.notes).toBe(newRecipeData.notes);
+    expect(updatedRecipe.source).toBeDefined();
+    expect(updatedRecipe.tags).toBeDefined();
+    expect(Array.isArray(updatedRecipe.tags)).toBe(true);
+    expect(updatedRecipe.tags.length).toBe(2);
+    expect(updatedRecipe.meals).toBeDefined();
+    expect(Array.isArray(updatedRecipe.meals)).toBe(true);
+    expect(updatedRecipe.meals.length).toBe(2);
+    expect(updatedRecipe.cuisines).toBeDefined();
+    expect(Array.isArray(updatedRecipe.cuisines)).toBe(true);
+    expect(updatedRecipe.cuisines.length).toBe(2);
+    expect(updatedRecipe.seasons).toBeDefined();
+    expect(Array.isArray(updatedRecipe.seasons)).toBe(true);
+    expect(updatedRecipe.seasons.length).toBe(2);
+    expect(updatedRecipe.holidays).toBeDefined();
+    expect(Array.isArray(updatedRecipe.holidays)).toBe(true);
+    expect(updatedRecipe.holidays.length).toBe(1);
+    expect(updatedRecipe.linkedRecipes).toBeDefined();
+    expect(Array.isArray(updatedRecipe.linkedRecipes)).toBe(true);
+    expect(updatedRecipe.linkedRecipes.length).toBe(1);
   });
 
   it("should upload the image to Cloudinary and save the image data in the recipe", async () => {
@@ -846,7 +732,9 @@ describe("POST /api/v1/recipes", () => {
     expect(mockDeletePhoto).not.toHaveBeenCalled();
     expect(unlinkSpy).toHaveBeenCalledTimes(1);
 
-    const updatedRecipe = await Recipe.findById(response.body.recipe._id);
+    const updatedRecipe = await Recipe.findOne({
+      slug: response.body.recipeSlug,
+    });
 
     updatedRecipe.image.isApproved = true;
     await updatedRecipe.save();
@@ -905,7 +793,12 @@ describe("POST /api/v1/recipes", () => {
 
     expect(response.status).toBe(201);
     expect(response.body.success).toBe(true);
-    expect(response.body.recipe.image).toBeNull();
+
+    const updatedRecipe = await Recipe.findOne({
+      slug: response.body.recipeSlug,
+    });
+
+    expect(updatedRecipe.image).toBeNull();
     expect(mockUploadPhoto).not.toHaveBeenCalled();
     expect(mockDeletePhoto).not.toHaveBeenCalled();
   });
@@ -1633,7 +1526,7 @@ describe("GET /api/v1/recipes/:recipeSlug", () => {
     expect(response.body.recipe.userInteractions.isFavorited).toBe(true);
   });
 
-  it("should not return an image of a recipe where the image has not been approved", async () => {
+  it("should not return the image data of a recipe where the image has not been approved", async () => {
     mockUploadPhoto.mockResolvedValueOnce({
       imageURL:
         "https://res.cloudinary.com/test/image/upload/v1234567891/new-image.jpg",
@@ -1662,6 +1555,33 @@ describe("GET /api/v1/recipes/:recipeSlug", () => {
 
     expect(response.status).toBe(200);
     expect(response.body.success).toBe(true);
+
+    expect(response.body.recipe).toBeDefined();
+    expect(response.body.recipe._id).toBe(testRecipe._id.toString());
+    expect(response.body.recipe.image.imageURL).toBe(null);
+    expect(response.body.recipe.image.publicId).not.toBeDefined();
+    expect(response.body.recipe.image.isApproved).toBe(false);
+  });
+
+  it("should not return an image of a recipe where there is no image uploaded", async () => {
+    const testRecipe = await createTestRecipe(testUser1._id, {
+      title: `Test Recipe ${testRecipeSlugIndex}`,
+      slug: `test-recipe-${testRecipeSlugIndex++}`,
+      ingredientSections: [
+        {
+          sectionTitle: "Test Section",
+          ingredients: [{ ingredient: testIngredient._id }],
+        },
+      ],
+    });
+
+    const response = await loginAgent1.get(
+      `/api/v1/recipes/${testRecipe.slug}`,
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.body.success).toBe(true);
+
     expect(response.body.recipe).toBeDefined();
     expect(response.body.recipe._id).toBe(testRecipe._id.toString());
     expect(response.body.recipe.image).toBe(null);

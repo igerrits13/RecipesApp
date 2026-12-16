@@ -145,10 +145,11 @@ export const useRecipeStore = create<RecipeStore>((set, get) => ({
     try {
       const response = await axios.post("/api/v1/recipes", formData);
       set({
-        recipe: response.data.recipe,
         createRecipeError: null,
         isSavingRecipe: false,
       });
+
+      return response.data.recipeSlug;
     } catch (error) {
       if (axios.isAxiosError(error)) {
         set({

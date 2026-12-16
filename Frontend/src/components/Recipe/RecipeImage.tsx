@@ -63,14 +63,16 @@ export default function RecipeImage() {
         </div>
       </div>
       {/* Newly uploaded images require approval notice */}
-      {user?._id === recipe?.author._id && !recipe?.image?.isApproved && (
-        <div className="text-rosewood-500 text-[14px]">
-          <div className="flex items-center gap-1 p-2 text-center">
-            Newly uploaded images require approval before appearing on the
-            website. Please check back later.
+      {user?._id === recipe.author._id &&
+        recipe.image &&
+        !recipe.image.isApproved && (
+          <div className="text-rosewood-500 text-[14px]">
+            <div className="flex items-center gap-1 p-2 text-center">
+              Newly uploaded images require approval before appearing on the
+              website. Please check back later.
+            </div>
           </div>
-        </div>
-      )}
+        )}
       {favoriteRecipeError && <ValidationError message={favoriteRecipeError} />}
     </div>
   );

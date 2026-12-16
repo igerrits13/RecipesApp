@@ -181,14 +181,19 @@ export async function populateRecipe(recipeId, userId) {
     linked.recipeId.author = authorWithoutIsDeleted;
   });
 
-  // Remove any unapproved images from the recipe
+  // Remove any image data should not be passed
   const returnRecipe = {
     ...recipe,
-    image: recipe.image?.isApproved
-      ? {
-          imageURL: recipe.image.imageURL,
-          isApproved: true,
-        }
+    image: recipe.image
+      ? recipe.image.isApproved
+        ? {
+            imageURL: recipe.image.imageURL,
+            isApproved: true,
+          }
+        : {
+            imageURL: null,
+            isApproved: false,
+          }
       : null,
   };
 

@@ -70,17 +70,15 @@ export async function createRecipe(req, res) {
     const validatedRecipe = validateRecipeData(req.body);
 
     // Confirm the request body has valid fields and save the new recipe to the database
-    const recipe = await validateAndSaveNewRecipe({
+    const recipeSlug = await validateAndSaveNewRecipe({
       ...validatedRecipe,
       imagePath: req.file?.path,
       author: req.user._id,
     });
 
-    const returnRecipe = await populateRecipe(recipe._id, req.user._id);
-
     // Send the recipe information
     res.status(201).json({
-      recipe: returnRecipe,
+      recipeSlug,
       success: true,
       message: "Recipe created successfully",
     });
@@ -125,7 +123,7 @@ export async function updateRecipe(req, res) {
   try {
     const validatedRecipe = await validateRecipeData(req.body);
     // Confirm the request body has valid fields and update the recipe in the database
-    const returnRecipeSlug = await validateAndUpdateRecipe({
+    const recipeSlug = await validateAndUpdateRecipe({
       updatedRecipeData: validatedRecipe,
       oldRecipe: req.recipe,
       imagePath: req.file?.path,
@@ -134,7 +132,7 @@ export async function updateRecipe(req, res) {
     });
 
     res.status(200).json({
-      recipeSlug: returnRecipeSlug,
+      recipeSlug,
       success: true,
       message: "Recipe updated successfully",
     });

@@ -1888,61 +1888,64 @@ describe("validateAndSaveNewRecipe", () => {
       author: testUser._id,
     });
 
-    expect(result).toHaveProperty("_id");
-    expect(result.title).toBe(fullTestRecipeDataCompleteNonJSON.title);
-    expect(result.slug).toBe("full-test-recipe");
-    expect(result.description).toBe(
+    expect(result).toBe("full-test-recipe");
+
+    const updatedRecipe = await Recipe.findOne({ slug: result });
+
+    expect(updatedRecipe).toHaveProperty("_id");
+    expect(updatedRecipe.title).toBe(fullTestRecipeDataCompleteNonJSON.title);
+    expect(updatedRecipe.description).toBe(
       fullTestRecipeDataCompleteNonJSON.description,
     );
-    expect(result.ingredientSections).toHaveLength(
+    expect(updatedRecipe.ingredientSections).toHaveLength(
       fullTestRecipeDataCompleteNonJSON.ingredientSections.length,
     );
-    for (const section of result.ingredientSections) {
+    for (const section of updatedRecipe.ingredientSections) {
       section.ingredients.forEach((item) => {
         expect(item.measurement).toBeNull();
         expect(typeof item.quantity).toBe("string");
       });
     }
-    expect(result.stepSections[0].steps).toEqual(
+    expect(updatedRecipe.stepSections[0].steps).toEqual(
       expect.arrayContaining(
         fullTestRecipeDataCompleteNonJSON.stepSections[0].steps,
       ),
     );
-    for (const section of result.stepSections) {
+    for (const section of updatedRecipe.stepSections) {
       section.steps.forEach((step) => {
         expect(typeof step).toBe("string");
         expect(step.trim()).toBe(step);
       });
     }
-    expect(result.preptimeSeconds.toString()).toBe(
+    expect(updatedRecipe.preptimeSeconds.toString()).toBe(
       fullTestRecipeDataCompleteNonJSON.preptimeSeconds,
     );
-    expect(result.cooktimeSeconds.toString()).toBe(
+    expect(updatedRecipe.cooktimeSeconds.toString()).toBe(
       fullTestRecipeDataCompleteNonJSON.cooktimeSeconds,
     );
-    expect(result.servings.toString()).toBe(
+    expect(updatedRecipe.servings.toString()).toBe(
       fullTestRecipeDataCompleteNonJSON.servings,
     );
-    expect(result.image).toBe(fullTestRecipeDataCompleteNonJSON.image);
-    expect(result.notes).toBe(fullTestRecipeDataCompleteNonJSON.notes);
-    expect(result.linkedRecipes).toEqual(
+    expect(updatedRecipe.image).toBe(fullTestRecipeDataCompleteNonJSON.image);
+    expect(updatedRecipe.notes).toBe(fullTestRecipeDataCompleteNonJSON.notes);
+    expect(updatedRecipe.linkedRecipes).toEqual(
       expect.arrayContaining(fullTestRecipeDataCompleteNonJSON.linkedRecipes),
     );
-    expect(result.author.toString()).toBe(testUser._id.toString());
-    expect(result.source).toEqual(expect.any(Object));
-    expect(result.tags).toEqual(expect.any(Array));
-    expect(result.cuisines).toEqual(expect.any(Array));
-    expect(result.meals).toEqual(expect.any(Array));
-    expect(result.holidays).toEqual(expect.any(Array));
-    expect(result.seasons).toEqual(expect.any(Array));
-    expect(result.aggregateRating).toBe(0);
-    expect(result.ratingCount).toBe(0);
-    expect(result.totalRating).toBe(0);
-    expect(result.isPublished).toBe(true);
-    expect(result.createdAt).toBeInstanceOf(Date);
-    expect(result.updatedAt).toBeInstanceOf(Date);
-    expect(result.isDeleted).toBe(false);
-    expect(result.deletedAt).toBeNull();
+    expect(updatedRecipe.author.toString()).toBe(testUser._id.toString());
+    expect(updatedRecipe.source).toEqual(expect.any(Object));
+    expect(updatedRecipe.tags).toEqual(expect.any(Array));
+    expect(updatedRecipe.cuisines).toEqual(expect.any(Array));
+    expect(updatedRecipe.meals).toEqual(expect.any(Array));
+    expect(updatedRecipe.holidays).toEqual(expect.any(Array));
+    expect(updatedRecipe.seasons).toEqual(expect.any(Array));
+    expect(updatedRecipe.aggregateRating).toBe(0);
+    expect(updatedRecipe.ratingCount).toBe(0);
+    expect(updatedRecipe.totalRating).toBe(0);
+    expect(updatedRecipe.isPublished).toBe(true);
+    expect(updatedRecipe.createdAt).toBeInstanceOf(Date);
+    expect(updatedRecipe.updatedAt).toBeInstanceOf(Date);
+    expect(updatedRecipe.isDeleted).not.toBeDefined();
+    expect(updatedRecipe.deletedAt).not.toBeDefined();
   });
 
   test("should validate and save a new recipe with optional fields missing", async () => {
@@ -1978,13 +1981,18 @@ describe("validateAndSaveNewRecipe", () => {
       author: testUser._id,
     });
 
-    expect(result).toHaveProperty("_id");
-    expect(result.title).toBe(minimalRecipeData.title);
-    expect(result.slug).toBe("minimal-test-recipe");
-    expect(result.ingredientSections).toHaveLength(
+    expect(result).toBe("minimal-test-recipe");
+
+    const updatedRecipe = await Recipe.findOne({ slug: result });
+
+    expect(updatedRecipe).toHaveProperty("_id");
+    expect(updatedRecipe.title).toBe(minimalRecipeData.title);
+    expect(updatedRecipe.ingredientSections).toHaveLength(
       minimalRecipeData.ingredientSections.length,
     );
-    expect(result.ingredientSections[0].ingredients[0].additionalInfo).toBe(
+    expect(
+      updatedRecipe.ingredientSections[0].ingredients[0].additionalInfo,
+    ).toBe(
       minimalRecipeData.ingredientSections[0].ingredients[0].additionalInfo.trim(),
     );
   });
@@ -2013,12 +2021,14 @@ describe("validateAndSaveNewRecipe", () => {
       author: testUser._id,
     });
 
-    expect(result).toHaveProperty("_id");
-    expect(result.linkedRecipes).toHaveLength(1);
-    expect(result.linkedRecipes[0].recipeId.toString()).toBe(
+    const updatedRecipe = await Recipe.findOne({ slug: result });
+
+    expect(updatedRecipe).toHaveProperty("_id");
+    expect(updatedRecipe.linkedRecipes).toHaveLength(1);
+    expect(updatedRecipe.linkedRecipes[0].recipeId.toString()).toBe(
       linkedRecipe._id.toString(),
     );
-    expect(result.linkedRecipes[0].role).toBe("component");
+    expect(updatedRecipe.linkedRecipes[0].role).toBe("component");
   });
 
   test("should validate and save a recipe with the same name from another user", async () => {
@@ -2041,9 +2051,12 @@ describe("validateAndSaveNewRecipe", () => {
       author: otherUser._id,
     });
 
-    expect(result).toHaveProperty("_id");
-    expect(result.title).toBe("Duplicate Title Test Recipe");
-    expect(result.slug).toBe("duplicate-title-test-recipe-1");
+    expect(result).toBe("duplicate-title-test-recipe-1");
+
+    const updatedRecipe = await Recipe.findOne({ slug: result });
+
+    expect(updatedRecipe).toHaveProperty("_id");
+    expect(updatedRecipe.title).toBe("Duplicate Title Test Recipe");
   });
 
   test("should default to recipe image to not approved", async () => {
@@ -2059,7 +2072,9 @@ describe("validateAndSaveNewRecipe", () => {
       author: testUser._id,
     });
 
-    expect(result.get("image").isApproved).toBe(false);
+    const updatedRecipe = await Recipe.findOne({ slug: result });
+
+    expect(updatedRecipe.image.isApproved).toBe(false);
   });
 
   test("should upload the image to Cloudinary and save the image data in the recipe", async () => {
@@ -2069,7 +2084,7 @@ describe("validateAndSaveNewRecipe", () => {
       publicId: "test-image",
     });
 
-    const recipeDataWithImage = await validateAndSaveNewRecipe({
+    const result = await validateAndSaveNewRecipe({
       ...fullTestRecipeDataCompleteNonJSON,
       imagePath: "tmp/test-image.jpg",
       author: testUser._id,
@@ -2078,23 +2093,28 @@ describe("validateAndSaveNewRecipe", () => {
     expect(mockUploadPhoto).toHaveBeenCalledWith("tmp/test-image.jpg");
     expect(mockDeletePhoto).not.toHaveBeenCalled();
 
-    expect(recipeDataWithImage.get("image").imageURL).toBe(
+    const updatedRecipe = await Recipe.findOne({ slug: result });
+
+    expect(updatedRecipe.image.imageURL).toBe(
       "https://res.cloudinary.com/test/image/upload/v1234567890/test-image.jpg",
     );
-    expect(recipeDataWithImage.get("image").publicId).toBe("test-image");
+    expect(updatedRecipe.image.publicId).toBe("test-image");
   });
 
   test("should set image data to null if no image is provided", async () => {
     mockUploadPhoto.mockResolvedValue(null);
 
-    const recipeDataWithoutImage = await validateAndSaveNewRecipe({
+    const result = await validateAndSaveNewRecipe({
       ...fullTestRecipeDataCompleteNonJSON,
       imagePath: undefined,
       author: testUser._id,
     });
 
     expect(mockUploadPhoto).not.toHaveBeenCalled();
-    expect(recipeDataWithoutImage.image).toBe(null);
+
+    const updatedRecipe = await Recipe.findOne({ slug: result });
+
+    expect(updatedRecipe.image).toBe(null);
   });
 
   test("should delete the uploaded image from Cloudinary if saving the recipe fails", async () => {
