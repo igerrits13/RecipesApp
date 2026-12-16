@@ -34,6 +34,7 @@ interface RecipeState {
 interface RecipeActions {
   getRecipe: (recipeSlug: string) => Promise<void>;
   createRecipe: (formData: FormData) => Promise<void>;
+  updateRecipe: (formData: FormData, recipeSlug: string) => Promise<void>;
   rateRecipe: (recipeSlug: string, rating: number) => Promise<void>;
   removeRatingFromRecipe: (recipeSlug: string) => Promise<void>;
   publishRecipe: (recipeSlug: string) => Promise<void>;
@@ -161,6 +162,37 @@ export const useRecipeStore = create<RecipeStore>((set, get) => ({
           createRecipeError: "Unable to create recipe. Please try again",
           isSavingRecipe: false,
           recipe: null,
+        });
+      }
+      throw error;
+    }
+  },
+
+  // Update an existing recipe
+  updateRecipe: async (formData, recipeSlug) => {
+    set({ createRecipeError: null, isSavingRecipe: true });
+    try {
+      const response = await axios.put(
+        `/api/v1/recipes/${recipeSlug}`,
+        formData,
+      );
+      set({
+        createRecipeError: null,
+        isSavingRecipe: false,
+      });
+
+      return response.data.recipeSlug;
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        set({
+          createRecipeError:
+            error.response?.data?.message || "Failed to update recipe",
+          isSavingRecipe: false,
+        });
+      } else {
+        set({
+          createRecipeError: "Unable to update recipe. Please try again",
+          isSavingRecipe: false,
         });
       }
       throw error;

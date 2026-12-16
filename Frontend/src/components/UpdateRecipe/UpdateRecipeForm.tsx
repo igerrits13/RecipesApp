@@ -16,11 +16,15 @@ import UpdateRecipeChefNotes from "./UpdateRecipeChefNotes";
 import UpdateRecipeLinkedRecipes from "./UpdateRecipeLinkedRecipes";
 import UpdateRecipeMetadata from "./UpdateRecipeMetadata";
 import ValidationError from "../ValidationError";
+import { useNavigate } from "react-router-dom";
 
 // UpdateRecipeForm component outlines the form for updating a recipe.
 export default function UpdateRecipeForm() {
+  // Allow navigation
+  const navigate = useNavigate();
+
   // Recipe store
-  const { recipe, createRecipeError } = useRecipeStore();
+  const { recipe, updateRecipe, createRecipeError } = useRecipeStore();
 
   // Type for the form values
   type UpdateRecipeData = z.infer<typeof recipeDataSchema>;
@@ -55,6 +59,8 @@ export default function UpdateRecipeForm() {
       return () => window.removeEventListener("resize", handleResize);
     }
   });
+
+  if (!recipe) return <></>;
 
   // Function to handle form submission
   const onSubmit: SubmitHandler<UpdateRecipeData> = async (data) => {
@@ -128,7 +134,9 @@ export default function UpdateRecipeForm() {
         formData.append("seasons", JSON.stringify(data.seasons));
       }
 
-      console.log("Form data submitted:", data);
+      const newSlug = await updateRecipe(formData, recipe.slug);
+
+      navigate(`/recipe/${newSlug}`);
     } catch {
       // Error is handled in the recipe store and displayed to the user
     }
