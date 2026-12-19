@@ -5,6 +5,7 @@ import Hero from "../Hero";
 
 import HeroImage from "../../assets/images/heroImg.jpg";
 import UserInformation from "./UserInformation";
+import UserRecipes from "./UserRecipes";
 
 // PublicProfileViewContainer component is a container for components to display the current user profile
 export default function PublicProfileViewContainer() {
@@ -33,18 +34,19 @@ export default function PublicProfileViewContainer() {
     }
   }, [loadingProfileError, navigate]);
 
-  if (isLoadingProfile) return <></>;
+  if (!publicProfile || isLoadingProfile) return <></>;
 
   return (
     <div className="flex flex-col">
       <Hero
         backgroundImage={
-          publicProfile?.profileBackgroundImage === ""
+          publicProfile.profileBackgroundImage === ""
             ? HeroImage
-            : publicProfile?.profileBackgroundImage
+            : publicProfile.profileBackgroundImage
         }
         children={<UserInformation />}
       />
+      {publicProfile.recipes.totalRecipes > 0 && <UserRecipes />}
     </div>
   );
 }

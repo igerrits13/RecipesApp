@@ -29,5 +29,11 @@ export interface PublicProfile {
   profileImage: string;
   profileBackgroundImage: string;
   createdAt: string;
-  recipes: RecipePreview[];
+  recipes: {
+    recipeList: RecipePreview[];
+    currentPage: number;
+    totalRecipes: number;
+    totalPages: number;
+    limit: number;
+  };
 }
