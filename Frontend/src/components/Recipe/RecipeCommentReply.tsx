@@ -27,7 +27,7 @@ export default function RecipeCommentReply({
   formatDate,
   handleReportComment,
 }: RecipeCommentReplyProps) {
-  // User store
+  // Auth store
   const { user } = useAuthStore();
 
   // State to keep track of if the user is replying to, or editing the comment, and if the original comment should be shown

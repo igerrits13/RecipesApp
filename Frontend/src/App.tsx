@@ -4,7 +4,7 @@ import HomeView from "./pages/HomeView";
 import RecipeView from "./pages/RecipeView";
 import CreateRecipeView from "./pages/CreateRecipeView";
 import UserProfileView from "./pages/UserProfileView";
-import OtherProfileView from "./pages/OtherProfileView";
+import PublicProfileView from "./pages/PublicProfileView";
 import RegisterView from "./pages/RegisterView";
 import LoginView from "./pages/LoginView";
 import IndexView from "./pages/IndexView";
@@ -40,8 +40,8 @@ function App() {
           path="/recipe/:recipeSlug/update"
           element={<UpdateRecipeView />}
         />
-        <Route path="/user-profile" element={<UserProfileView />} />
-        <Route path="/other-profile/:username" element={<OtherProfileView />} />
+        <Route path="/profile" element={<UserProfileView />} />
+        <Route path="/profile/:userSlug" element={<PublicProfileView />} />
         <Route
           path="/register"
           element={!user ? <RegisterView /> : <Navigate to="/" />}

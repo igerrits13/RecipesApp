@@ -17,19 +17,15 @@ export function validateObjectId(paramName) {
   };
 }
 
-// Verify that a user with the given username exists
-export function validateUserExists(username) {
+// Verify that a user with the given slug exists
+export function validateUserExists(userSlug) {
   return async (req, res, next) => {
     try {
-      const user = await User.findOne({ username: req.params[username] })
+      const user = await User.findOne({ slug: req.params[userSlug] })
         .select("+isDeleted")
         .lean();
 
       if (!user || user.isDeleted) {
-        // return res.status(404).json({
-        //   success: false,
-        //   message: "User not found",
-        // });
         const err = new Error("User not found");
         err.statusCode = 404;
         return next(err);

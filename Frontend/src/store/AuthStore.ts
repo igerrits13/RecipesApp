@@ -37,7 +37,7 @@ const initialAuthState: AuthState = {
   logoutError: null,
 };
 
-// Create the user store
+// Create the Auth store
 export const useAuthStore = create<AuthStore>((set) => ({
   // Initial state
   ...initialAuthState,
@@ -46,6 +46,7 @@ export const useAuthStore = create<AuthStore>((set) => ({
   registerUser: async (credentials) => {
     set({ authError: null, isRegistering: true });
     try {
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { confirmPassword, ...credentialsWithoutConfirmPassword } =
         credentials;
 

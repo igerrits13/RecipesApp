@@ -10,6 +10,7 @@ import RecipeChefNotes from "./RecipeChefNotes";
 import RecipeLinkedRecipes from "./RecipeLinkedRecipes";
 import RecipeComments from "./RecipeComments";
 
+// RecipeViewContainer component is a container for components to display the current recipe
 export default function RecipeViewContainer() {
   // Allow navigation
   const navigate = useNavigate();
@@ -44,7 +45,7 @@ export default function RecipeViewContainer() {
     }
   }, []);
 
-  if (isLoadingRecipe || getRecipeError) return <></>;
+  if (isLoadingRecipe) return <></>;
 
   return (
     <div className="flex flex-col">

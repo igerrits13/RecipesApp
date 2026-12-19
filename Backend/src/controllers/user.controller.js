@@ -1,10 +1,8 @@
 import { getPagination } from "../utils/getPagination.js";
 import { buildRecipeFilters, fetchRecipes } from "../queries/recipe.queries.js";
-import Tag from "../models/tag.model.js";
 import Ingredient from "../models/ingredient.model.js";
 import Cuisine from "../models/cuisine.model.js";
 import {
-  mapRecipeData,
   getCurrentUserComments,
   getCurrentUserNotes,
   validateNewDisplayName,
@@ -17,8 +15,7 @@ import {
   addSpecifiedUserCollectionItems,
   removeSpecifiedUserCollectionItems,
   deleteCurrentUserAccount,
-  getOtherUserProfileByUsername,
-  getOtherUserRecipesByUsername,
+  getOtherUserProfileBySlug,
 } from "../services/user.services.js";
 import { sanitizeUser, sanitizeUserForPublic } from "../utils/sanitizeUser.js";
 
@@ -638,16 +635,18 @@ export async function deleteUserAccount(req, res) {
   }
 }
 
-// Create a route for getting another user's profile by username
-export async function getUserProfileByUsername(req, res) {
+// Create a route for getting another user's profile by userSlug
+export async function getUserProfileBySlug(req, res) {
   try {
-    const { username } = req.params;
+    const { userSlug } = req.params;
 
-    const publicUser = await getOtherUserProfileByUsername(username);
-    const recipes = await getOtherUserRecipesByUsername(username, req.query);
+    const { user, recipes } = await getOtherUserProfileBySlug(
+      userSlug,
+      req.query,
+    );
 
     res.status(200).json({
-      user: sanitizeUserForPublic(publicUser),
+      user: sanitizeUserForPublic(user),
       recipes,
       success: true,
       message: "User profile fetched successfully",
@@ -660,15 +659,15 @@ export async function getUserProfileByUsername(req, res) {
   }
 }
 
-// Create a route for getting another user's recipes by username
-export async function getUserRecipesByUsername(req, res) {
+// Create a route for getting another user's recipes by userSlug
+export async function getUserRecipesBySlug(req, res) {
   try {
-    const { username } = req.params;
+    const { userSlug } = req.params;
 
-    const result = await getOtherUserRecipesByUsername(username, req.query);
+    const { recipes } = await getOtherUserProfileBySlug(userSlug, req.query);
 
     res.status(200).json({
-      ...result,
+      ...recipes,
       success: true,
       message: "User recipes fetched successfully",
     });

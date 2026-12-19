@@ -1901,17 +1901,18 @@ describe("DELETE /api/v1/users/me/", () => {
   });
 });
 
-// Test cases: getUserProfileByUsername //
-describe("GET /api/v1/users/:username", () => {
+// Test cases: getUserProfileBySlug //
+describe("GET /api/v1/users/:userSlug", () => {
   it("should return other user's profile information while logged in", async () => {
     const newUser = await createSecondaryTestUser({
       username: "testuser",
+      slug: "testuser",
       displayName: "TestUser",
       email: `${crypto.randomUUID()}@example.com`,
       password: "Password123",
     });
 
-    const response = await loginAgent1.get(`/api/v1/users/${newUser.username}`);
+    const response = await loginAgent1.get(`/api/v1/users/${newUser.slug}`);
 
     expect(response.status).toBe(200);
     expect(response.body).toHaveProperty("success", true);
@@ -1951,6 +1952,7 @@ describe("GET /api/v1/users/:username", () => {
   it("should return the user's profile with a list of their recipes if they have any", async () => {
     const newUser = await createSecondaryTestUser({
       username: "testuser",
+      slug: "testuser",
       displayName: "TestUser",
       email: `${crypto.randomUUID()}@example.com`,
       password: "Password123",
@@ -1969,7 +1971,7 @@ describe("GET /api/v1/users/:username", () => {
       });
     }
 
-    const response = await loginAgent1.get(`/api/v1/users/${newUser.username}`);
+    const response = await loginAgent1.get(`/api/v1/users/${newUser.slug}`);
 
     expect(response.status).toBe(200);
     expect(response.body).toHaveProperty("success", true);
@@ -2004,11 +2006,9 @@ describe("GET /api/v1/users/:username", () => {
   });
 
   it("should return 404 if the user does not exist", async () => {
-    const nonExistentUsername = "nonexistentuser";
+    const nonExistentslug = "nonexistentuser";
 
-    const response = await loginAgent1.get(
-      `/api/v1/users/${nonExistentUsername}`,
-    );
+    const response = await loginAgent1.get(`/api/v1/users/${nonExistentslug}`);
 
     expect(response.status).toBe(404);
     expect(response.body).toHaveProperty("success", false);
@@ -2018,6 +2018,7 @@ describe("GET /api/v1/users/:username", () => {
   it("should return 404 if the user has been deleted", async () => {
     const deletedUser = await createSecondaryTestUser({
       username: "deleteduser",
+      slug: "testuser",
       displayName: "DeletedUser",
       email: `${crypto.randomUUID()}@example.com`,
       password: "Password123",
@@ -2028,9 +2029,7 @@ describe("GET /api/v1/users/:username", () => {
       deletedAt: new Date(),
     });
 
-    const response = await loginAgent1.get(
-      `/api/v1/users/${deletedUser.username}`,
-    );
+    const response = await loginAgent1.get(`/api/v1/users/${deletedUser.slug}`);
 
     expect(response.status).toBe(404);
     expect(response.body).toHaveProperty("success", false);
@@ -2040,14 +2039,13 @@ describe("GET /api/v1/users/:username", () => {
   it("should return return the users profile information even when not authenticated", async () => {
     const newUser = await createSecondaryTestUser({
       username: "testuser",
+      slug: "testuser",
       displayName: "TestUser",
       email: `${crypto.randomUUID()}@example.com`,
       password: "Password123",
     });
 
-    const response = await request(app).get(
-      `/api/v1/users/${newUser.username}`,
-    );
+    const response = await request(app).get(`/api/v1/users/${newUser.slug}`);
 
     expect(response.status).toBe(200);
     expect(response.body).toHaveProperty("success", true);
@@ -2055,18 +2053,19 @@ describe("GET /api/v1/users/:username", () => {
   });
 });
 
-// Test cases: getUserRecipesByUsername //
-describe("GET /api/v1/users/:username/recipes", () => {
+// Test cases: getUserRecipesBySlug //
+describe("GET /api/v1/users/:userSlug/recipes", () => {
   it("should return an empty array of recipes for a user with no recipes", async () => {
     const newUser = await createSecondaryTestUser({
       username: "testuser",
+      slug: "testuser",
       displayName: "TestUser",
       email: `${crypto.randomUUID()}@example.com`,
       password: "Password123",
     });
 
     const response = await loginAgent1.get(
-      `/api/v1/users/${newUser.username}/recipes`,
+      `/api/v1/users/${newUser.slug}/recipes`,
     );
 
     expect(response.status).toBe(200);
@@ -2079,6 +2078,7 @@ describe("GET /api/v1/users/:username/recipes", () => {
   it("should return a list of the user's recipes if they have any", async () => {
     const newUser = await createSecondaryTestUser({
       username: "testuser",
+      slug: "testuser",
       displayName: "TestUser",
       email: `${crypto.randomUUID()}@example.com`,
       password: "Password123",
@@ -2098,7 +2098,7 @@ describe("GET /api/v1/users/:username/recipes", () => {
     }
 
     const response = await loginAgent1.get(
-      `/api/v1/users/${newUser.username}/recipes`,
+      `/api/v1/users/${newUser.slug}/recipes`,
     );
 
     expect(response.status).toBe(200);
@@ -2126,13 +2126,14 @@ describe("GET /api/v1/users/:username/recipes", () => {
   it("should return return the users recipes even when not authenticated", async () => {
     const newUser = await createSecondaryTestUser({
       username: "testuser",
+      slug: "testuser",
       displayName: "TestUser",
       email: `${crypto.randomUUID()}@example.com`,
       password: "Password123",
     });
 
     const response = await request(app).get(
-      `/api/v1/users/${newUser.username}/recipes`,
+      `/api/v1/users/${newUser.slug}/recipes`,
     );
 
     expect(response.status).toBe(200);
@@ -2141,10 +2142,10 @@ describe("GET /api/v1/users/:username/recipes", () => {
   });
 
   it("should return 404 if the user does not exist", async () => {
-    const nonExistentUsername = "nonexistentuser";
+    const nonExistentSlug = "nonexistentuser";
 
     const response = await loginAgent1.get(
-      `/api/v1/users/${nonExistentUsername}/recipes`,
+      `/api/v1/users/${nonExistentSlug}/recipes`,
     );
 
     expect(response.status).toBe(404);

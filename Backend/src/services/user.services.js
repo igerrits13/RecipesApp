@@ -22,32 +22,6 @@ const ONE_YEAR_IN_MS = 365 * 24 * 60 * 60 * 1000;
 const validRecipeCategories = ["favoriteRecipes"];
 const validOtherCategories = ["favoriteCuisines", "allergies", "shoppingList"];
 
-// Helper function to map the recipe's data
-export async function mapRecipeData(recipeArray) {
-  const recipeList = await Promise.all(
-    recipeArray.map(async (recipe) => {
-      const recipeData = await Recipe.findById(recipe._id).populate(
-        "author",
-        "displayName",
-      );
-      const currRecipe = {
-        _id: recipeData._id,
-        title: recipeData.title,
-        description: recipeData.description,
-        image: recipeData.image,
-        preptimeSeconds: recipeData.preptimeSeconds,
-        cooktimeSeconds: recipeData.cooktimeSeconds,
-        aggregateRating: recipeData.aggregateRating,
-        ratingCount: recipeData.ratingCount,
-        author: recipeData.author?.displayName ?? "Deleted User",
-      };
-      return currRecipe;
-    }),
-  );
-
-  return recipeList;
-}
-
 // Helper function to delete all user ratings
 export async function deleteAllUserRatings(userId) {
   // Get all user ratings
@@ -577,23 +551,11 @@ export async function deleteCurrentUserAccount(user) {
   await user.save();
 }
 
-// Get another user's profile by username, excluding sensitive information
-export async function getOtherUserProfileByUsername(username) {
-  const user = await User.findOne({ username }).select("+isDeleted").lean();
-
-  if (!user || user.isDeleted) {
-    const err = new Error("User not found");
-    err.statusCode = 404;
-    throw err;
-  }
-
-  return user;
-}
-
-// Get another user's recipes by username
-export async function getOtherUserRecipesByUsername(username, queryParams) {
-  // Get the user to ensure they exist and are not deleted
-  const user = await User.findOne({ username }).select("+isDeleted").lean();
+// Get another user's profile by userSlug, excluding sensitive information
+export async function getOtherUserProfileBySlug(userSlug, queryParams) {
+  const user = await User.findOne({ slug: userSlug })
+    .select("+isDeleted")
+    .lean();
 
   if (!user || user.isDeleted) {
     const err = new Error("User not found");
@@ -612,7 +574,7 @@ export async function getOtherUserRecipesByUsername(username, queryParams) {
   };
 
   // Fetch the recipes using the built query and pagination info
-  const result = await fetchRecipes({
+  const recipes = await fetchRecipes({
     userId: user._id,
     query,
     page,
@@ -620,5 +582,5 @@ export async function getOtherUserRecipesByUsername(username, queryParams) {
     offset,
   });
 
-  return result;
+  return { user, recipes };
 }

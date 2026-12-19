@@ -27,7 +27,6 @@ export function sanitizeUserForPublic(user) {
   if (!user) return null;
 
   return {
-    _id: user._id.toString(),
     slug: user.slug,
     displayName: user.displayName,
     profileImage: user.profileImage,

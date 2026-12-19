@@ -6,7 +6,7 @@ import ValidationError from "../ValidationError";
 
 // RecipeImage component displays the current image of the recipe
 export default function RecipeImage() {
-  // Recipe and user store
+  // Recipe and Auth store
   const {
     recipe,
     addFavoriteRecipe,

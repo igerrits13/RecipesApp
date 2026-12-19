@@ -79,6 +79,25 @@ export interface RecipeFormData {
   isPublished: boolean;
 }
 
+// Interface for displaying a recipe preview
+export interface RecipePreview {
+  title: string;
+  slug: string;
+  description: string;
+  image: string;
+  preptime: { hours: number; minutes: number };
+  cooktime: { hours: number; minutes: number };
+  aggregateRating: number;
+  ratingCount: number;
+  author: Author;
+  userInteractions: {
+    isFavorited: boolean;
+  };
+  containsAllergen: boolean;
+  isPublished: boolean;
+  isApproved: boolean;
+}
+
 // Interface for ingredient section
 export interface IngredientSection {
   _id: string;

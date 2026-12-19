@@ -10,7 +10,7 @@ import ValidationError from "../ValidationError";
 
 // RecipeTitle component that displays the title and heading information of the recipe
 export default function RecipeTitle() {
-  // Recipe and user stores
+  // Recipe and Auth stores
   const { recipe, publishRecipe, isSavingRecipe, publishRecipeError } =
     useRecipeStore();
   const { user } = useAuthStore();

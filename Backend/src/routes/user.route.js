@@ -27,8 +27,8 @@ import {
   addUserShoppingListItem,
   removeUserShoppingListItem,
   deleteUserAccount,
-  getUserProfileByUsername,
-  getUserRecipesByUsername,
+  getUserProfileBySlug,
+  getUserRecipesBySlug,
 } from "../controllers/user.controller.js";
 import { checkBannedWord } from "../middleware/bannedWord.middleware.js";
 
@@ -135,18 +135,14 @@ router.delete("/me/shopping-list", protectRoute, removeUserShoppingListItem);
 // Create a route for deleting the current user's account
 router.delete("/me", protectRoute, deleteUserAccount);
 
-// Create a route for getting another user's profile by username
-router.get(
-  "/:username",
-  validateUserExists("username"),
-  getUserProfileByUsername,
-);
+// Create a route for getting another user's profile by userSlug
+router.get("/:userSlug", validateUserExists("userSlug"), getUserProfileBySlug);
 
-// Create a route for getting another user's recipes by username
+// Create a route for getting another user's recipes by userSlug
 router.get(
-  "/:username/recipes",
-  validateUserExists("username"),
-  getUserRecipesByUsername,
+  "/:userSlug/recipes",
+  validateUserExists("userSlug"),
+  getUserRecipesBySlug,
 );
 
 export default router;

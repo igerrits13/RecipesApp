@@ -14,7 +14,7 @@ export default function RecipeCreateComment({
   setIsWritingComment,
   parentCommentId,
 }: RecipeCreateCommentProps) {
-  // Recipe and User store
+  // Recipe and Auth store
   const {
     recipe,
     createComment,

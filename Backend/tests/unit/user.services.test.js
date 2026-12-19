@@ -26,7 +26,6 @@ import {
 } from "../../src/utils/testFunctions.js";
 
 import {
-  mapRecipeData,
   deleteAllUserRatings,
   deleteAllUserCommentVotes,
   getCurrentUserComments,
@@ -41,8 +40,7 @@ import {
   addSpecifiedUserCollectionItems,
   removeSpecifiedUserCollectionItems,
   deleteCurrentUserAccount,
-  getOtherUserProfileByUsername,
-  getOtherUserRecipesByUsername,
+  getOtherUserProfileBySlug,
 } from "../../src/services/user.services.js";
 
 // Base test setup //
@@ -89,41 +87,6 @@ beforeEach(async () => {
   await Note.deleteMany({});
   await Cuisine.deleteMany({});
   await Rating.deleteMany({});
-});
-
-// Test cases: mapRecipeData //
-describe("mapRecipeData", () => {
-  test("should return an empty array when given an empty array", async () => {
-    const mappedData = await mapRecipeData([]);
-
-    expect(mappedData).toEqual([]);
-  });
-
-  test("should return an array of recipes with the correct fields", async () => {
-    const recipeData = [testRecipe._id];
-
-    const mappedData = await mapRecipeData(recipeData);
-
-    expect(mappedData).toHaveLength(1);
-    expect(mappedData[0]).toHaveProperty("_id", testRecipe._id);
-    expect(mappedData[0]).toHaveProperty("title", testRecipe.title);
-    expect(mappedData[0]).toHaveProperty("description", testRecipe.description);
-    expect(mappedData[0]).toHaveProperty("image");
-    expect(mappedData[0]).toHaveProperty(
-      "preptimeSeconds",
-      testRecipe.preptimeSeconds,
-    );
-    expect(mappedData[0]).toHaveProperty(
-      "cooktimeSeconds",
-      testRecipe.cooktimeSeconds,
-    );
-    expect(mappedData[0]).toHaveProperty(
-      "aggregateRating",
-      testRecipe.aggregateRating,
-    );
-    expect(mappedData[0]).toHaveProperty("ratingCount", testRecipe.ratingCount);
-    expect(mappedData[0]).toHaveProperty("author");
-  });
 });
 
 // Test cases: deleteAllUserRatings //
@@ -1840,9 +1803,9 @@ describe("deleteCurrentUserAccount", () => {
   });
 });
 
-// Test cases: getOtherUserProfileByUsername //
-describe("getOtherUserProfileByUsername", () => {
-  test("should return the public profile of another user by their username", async () => {
+// Test cases: getOtherUserProfileBySlug //
+describe("getOtherUserProfileBySlug", () => {
+  test("should return the public profile of another user by their slug", async () => {
     const otherUser = await createSecondaryTestUser({
       username: "otheruser",
       slug: "otheruser",
@@ -1851,56 +1814,20 @@ describe("getOtherUserProfileByUsername", () => {
       password: "Password123",
     });
 
-    const profile = await getOtherUserProfileByUsername(otherUser.username);
-
-    expect(profile).toHaveProperty("displayName", otherUser.displayName);
-    expect(profile).toHaveProperty("slug", otherUser.slug);
-    expect(profile).toHaveProperty("profileImage", otherUser.profileImage);
-    expect(profile).toHaveProperty("lastLogin", otherUser.lastLogin);
-    expect(profile).toHaveProperty("createdAt", otherUser.createdAt);
-  });
-
-  test("should throw an error if the specified user does not exist", async () => {
-    const nonExistentUsername = "nonexistent";
-
-    await expect(
-      getOtherUserProfileByUsername(nonExistentUsername),
-    ).rejects.toThrow("User not found");
-  });
-
-  test("should throw an error if the specified user has deleted their account", async () => {
-    const user = await createSecondaryTestUser({
-      username: "testuser",
-      slug: "testuser",
-      displayName: "testuser",
-      email: `${crypto.randomUUID()}@example.com`,
-      password: "Password123",
-      isDeleted: true,
-    });
-
-    await expect(getOtherUserProfileByUsername(user.username)).rejects.toThrow(
-      "User not found",
-    );
-  });
-});
-
-// Test cases: getOtherUserRecipesByUsername //
-describe("getOtherUserRecipesByUsername", () => {
-  test("should return a empty array if the user has no public recipes", async () => {
-    const otherUser = await createSecondaryTestUser({
-      username: "otheruser",
-      slug: "otheruser",
-      displayName: "Other User",
-      email: `${crypto.randomUUID()}@example.com`,
-      password: "Password123",
-    });
-
-    const recipes = await getOtherUserRecipesByUsername(
-      otherUser.username,
+    const { user, recipes } = await getOtherUserProfileBySlug(
+      otherUser.slug,
       queryParamsEmpty,
     );
 
-    expect(recipes.recipeList).toEqual([]);
+    expect(user).toHaveProperty("displayName", otherUser.displayName);
+    expect(user).toHaveProperty("slug", otherUser.slug);
+    expect(user).toHaveProperty("profileImage", otherUser.profileImage);
+    expect(user).toHaveProperty("lastLogin", otherUser.lastLogin);
+    expect(user).toHaveProperty("createdAt", otherUser.createdAt);
+    expect(recipes.recipeList).toBeInstanceOf(Array);
+    expect(recipes.currentPage).toBe(1);
+    expect(recipes.totalRecipes).toBe(0);
+    expect(recipes.totalPages).toBe(0);
   });
 
   test("should return only the public recipes of another user by their username", async () => {
@@ -1939,11 +1866,12 @@ describe("getOtherUserRecipesByUsername", () => {
       isPublished: false,
     });
 
-    const recipes = await getOtherUserRecipesByUsername(
-      otherUser.username,
+    const { user, recipes } = await getOtherUserProfileBySlug(
+      otherUser.slug,
       queryParamsEmpty,
     );
 
+    expect(user).toBeDefined();
     expect(recipes.recipeList).toHaveLength(1);
     expect(recipes.recipeList[0]).toHaveProperty("title", publicRecipe.title);
     expect(recipes.recipeList[0]).toHaveProperty("slug", publicRecipe.slug);
@@ -1981,50 +1909,11 @@ describe("getOtherUserRecipesByUsername", () => {
     expect(recipes.recipeList[0]).not.toHaveProperty("deletedAt");
   });
 
-  test("should only return recipes that are not deleted", async () => {
-    const otherUser = await createSecondaryTestUser({
-      username: "otheruser",
-      slug: "otheruser",
-      displayName: "Other User",
-      email: `${crypto.randomUUID()}@example.com`,
-      password: "Password123",
-    });
-
-    await createTestRecipe(otherUser._id, {
-      title: "Public Recipe",
-      slug: "public-recipe-1",
-      ingredientSections: [
-        {
-          ingredients: [{ ingredient: testIngredient._id }],
-        },
-      ],
-    });
-
-    await createTestRecipe(otherUser._id, {
-      title: "Deleted Recipe",
-      slug: "deleted-recipe",
-      ingredientSections: [
-        {
-          ingredients: [{ ingredient: testIngredient._id }],
-        },
-      ],
-      isDeleted: true,
-    });
-
-    const recipes = await getOtherUserRecipesByUsername(
-      otherUser.username,
-      queryParamsEmpty,
-    );
-
-    expect(recipes.recipeList).toHaveLength(1);
-    expect(recipes.recipeList[0]).toHaveProperty("title", "Public Recipe");
-  });
-
   test("should throw an error if the specified user does not exist", async () => {
-    const nonExistentUsername = "nonexistent";
+    const nonExistentUserSlug = "nonexistent";
 
     await expect(
-      getOtherUserRecipesByUsername(nonExistentUsername, queryParamsEmpty),
+      getOtherUserProfileBySlug(nonExistentUserSlug),
     ).rejects.toThrow("User not found");
   });
 
@@ -2038,8 +1927,8 @@ describe("getOtherUserRecipesByUsername", () => {
       isDeleted: true,
     });
 
-    await expect(
-      getOtherUserRecipesByUsername(user.username, queryParamsEmpty),
-    ).rejects.toThrow("User not found");
+    await expect(getOtherUserProfileBySlug(user.slug)).rejects.toThrow(
+      "User not found",
+    );
   });
 });

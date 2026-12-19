@@ -1,3 +1,5 @@
+import type { RecipePreview } from "./Recipe";
+
 // Interface for user
 export interface User {
   _id: string;
@@ -18,4 +20,14 @@ export interface User {
   lastLogin: string;
   createdAt: string;
   updatedAt: string;
+}
+
+// Interface for public profile
+export interface PublicProfile {
+  slug: string;
+  displayName: string;
+  profileImage: string;
+  profileBackgroundImage: string;
+  createdAt: string;
+  recipes: RecipePreview[];
 }

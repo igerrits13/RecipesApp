@@ -13,7 +13,7 @@ export default function RecipeCommentUpdate({
   setIsEditing,
   commentId,
 }: RecipeCommentUpdateProps) {
-  // Recipe and User store
+  // Recipe
   const { updateRecipeComment, isSavingComment, updateCommentError } =
     useRecipeStore();
 

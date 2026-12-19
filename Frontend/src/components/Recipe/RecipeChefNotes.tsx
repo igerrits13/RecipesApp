@@ -4,7 +4,7 @@ import ValidationError from "../ValidationError";
 
 // RecipeChefNotes component that displays additional recipe notes
 export default function RecipeChefNotes() {
-  // Recipe and user store
+  // Recipe and auth store
   const {
     recipe,
     createNote,
